@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="description" content="HoloCubic OS — 面向棱镜透明显示的开源桌面生态，兼容 ClocTeck 契约，支持 Lua 与 LVGL 应用热部署。">
+<title>HoloCubic OS — 悬于空中的生态</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到主要内容</a>
+
+<!-- Global nav (Apple glass bar) -->
+<header class="nav" id="nav">
+  <div class="nav-inner">
+    <a class="nav-brand" href="#top" aria-label="HoloCubic OS 首页">
+      <span class="brand-mark" aria-hidden="true"><span></span></span>
+      <span class="brand-name">HoloCubic OS</span>
+    </a>
+    <nav class="nav-links" aria-label="主导航">
+      <a href="#overview">概览</a>
+      <a href="#display">显示</a>
+      <a href="#controls">交互</a>
+      <a href="#apps">应用</a>
+      <a href="#developers">开发者</a>
+      <a href="#specs">规格</a>
+    </nav>
+    <a class="nav-cta" href="#console">打开控制台 <span aria-hidden="true">↗</span></a>
+    <button class="nav-menu" id="nav-menu" aria-label="打开菜单" aria-expanded="false" aria-controls="mobile-menu">
+      <span></span><span></span>
+    </button>
+  </div>
+  <div class="mobile-menu" id="mobile-menu" hidden>
+    <a href="#overview">概览</a>
+    <a href="#display">显示</a>
+    <a href="#controls">交互</a>
+    <a href="#apps">应用</a>
+    <a href="#developers">开发者</a>
+    <a href="#specs">规格</a>
+    <a href="#console">打开控制台</a>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ================= HERO ================= -->
+<section class="hero" id="top">
+  <div class="hero-glow" aria-hidden="true"></div>
+  <div class="hero-grid" aria-hidden="true"></div>
+  <div class="wrap hero-content reveal">
+    <p class="eyebrow">HoloCubic OS · ClocTeck-Compat Runtime</p>
+    <h1>悬于空中的，<br><span class="gradient-text">是一整个生态。</span></h1>
+    <p class="hero-sub">一块 240 × 240 的棱镜透明屏，一套完整的开源运行时。<br>兼容 ClocTeck 应用契约，用 Lua 写应用，无需重烧固件。</p>
+    <div class="cta-row">
+      <a class="btn btn-blue" href="#apps">探索应用生态 <span aria-hidden="true">›</span></a>
+      <a class="btn btn-ghost" href="#specs">查看技术规格</a>
+    </div>
+  </div>
+
+  <!-- Product visual: prism + live device screenshots -->
+  <div class="hero-visual reveal" id="hero-visual">
+    <div class="float-screen side left" data-depth="0.4">
+      <img src="assets/weather.png" alt="真机天气 App 实拍：武汉 4.5° 晴，棱镜观察方向">
+      <span class="screen-caption">天气 · 真实 HTTP</span>
+    </div>
+    <div class="prism-stage">
+      <div class="prism-halo" aria-hidden="true"></div>
+      <div class="prism-glass" aria-hidden="true"></div>
+      <div class="prism-screen">
+        <img src="assets/aquarium-neon.png" alt="真机官方赛博鱼缸实拍，霓虹水草与游鱼">
+      </div>
+      <div class="prism-base" aria-hidden="true">
+        <span class="base-led"></span>
+        <span class="base-label">HOLOCUBIC</span>
+      </div>
+      <div class="prism-reflection" aria-hidden="true"></div>
+    </div>
+    <div class="float-screen side right" data-depth="0.7">
+      <img src="assets/launcher.png" alt="真机图标轮播启动器实拍">
+      <span class="screen-caption">倾斜 · 图标启动器</span>
+    </div>
+  </div>
+
+  <div class="wrap hero-stats reveal">
+    <div><strong>240 × 240</strong><span>ST7789V2 棱镜屏</span></div>
+    <div><strong>8 MB</strong><span>OPI PSRAM</span></div>
+    <div><strong>50 Hz</strong><span>QMI8658 姿态采样</span></div>
+    <div><strong>13 / 13</strong><span>真机 Lua API 回归通过</span></div>
+  </div>
+</section>
+
+<!-- ================= DISPLAY ================= -->
+<section class="section light" id="display">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="kicker">显示</p>
+      <h2>一块屏幕，<br>两种空间。</h2>
+      <p class="lede">屏幕平卧在底座里，经 45° 分光棱镜折射到眼前。画面仿佛悬浮在空中，而背景依旧清晰可见。</p>
+    </div>
+
+    <div class="display-showcase reveal">
+      <div class="prism-diagram" aria-hidden="true">
+        <svg viewBox="0 0 560 340" role="img" aria-label="棱镜光路示意">
+          <defs>
+            <linearGradient id="beam" x1="0" y1="1" x2="1" y2="0">
+              <stop offset="0" stop-color="#38bdf8" stop-opacity=".10"/>
+              <stop offset="1" stop-color="#2563eb" stop-opacity=".55"/>
+            </linearGradient>
+            <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#bae6fd" stop-opacity=".38"/>
+              <stop offset="1" stop-color="#e0f2fe" stop-opacity=".08"/>
+            </linearGradient>
+          </defs>
+          <path d="M120 250 L280 80 L440 250 Z" fill="url(#glass)" stroke="#93c5fd" stroke-opacity=".55" stroke-width="1.5"/>
+          <rect x="170" y="272" width="220" height="26" rx="6" fill="#1e293b"/>
+          <rect x="196" y="276" width="168" height="10" rx="3" fill="#38bdf8" opacity=".75"/>
+          <path d="M280 275 L280 165" stroke="url(#beam)" stroke-width="26" stroke-linecap="round" opacity=".8"/>
+          <path d="M280 165 L460 165" stroke="#60a5fa" stroke-width="22" stroke-linecap="round" opacity=".42"/>
+          <circle cx="460" cy="165" r="26" fill="#3b82f6" opacity=".14"/>
+          <text x="280" y="318" fill="#64748b" font-size="12" text-anchor="middle">ST7789V2 · 40 MHz SPI</text>
+          <text x="460" y="128" fill="#1d4ed8" font-size="12" text-anchor="middle">分光棱镜 · 悬浮成像</text>
+        </svg>
+      </div>
+      <div class="display-copy">
+        <h3>为棱镜而生的显示管线</h3>
+        <p>驱动层直接管理 MADCTL、行偏移与反色参数；运行时可通过 <code>/api/panel</code> 实时调屏，无需重新编译。常驻 PSRAM 影子帧缓冲让 <code>/api/screenshot</code> 输出 BMP565 实拍，即便屏幕没有回读通道也能远程调试。由于屏幕需经棱镜折射观察，原始帧缓冲上下颠倒，本站所有实拍均已垂直翻转校正为棱镜视角。</p>
+        <div class="spec-pills">
+          <span>MADCTL 0x88</span><span>yoff 80</span><span>INVON</span><span>BMP565 抓屏</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="shot-grid reveal">
+      <figure><img src="assets/aquarium-fed.png" alt="赛博鱼缸投食后的真机画面"><figcaption>官方赛博鱼缸 · 投食闭环</figcaption></figure>
+      <figure><img src="assets/weather.png" alt="天气 App 真机画面"><figcaption>天气 · 中文城市 + 自定义接口</figcaption></figure>
+      <figure><img src="assets/launcher-select.png" alt="图标轮播选择界面"><figcaption>启动器 · 自动定位当前 App</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CONTROLS ================= -->
+<section class="section dark" id="controls">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="kicker">交互</p>
+      <h2>没有按键，<br>却处处是控制。</h2>
+      <p class="lede">把 QMI8658 六轴姿态翻译成 ClocTeck 的 HOME 与方向键。不用改一行 App 代码，官方应用就能直接跑起来。</p>
+    </div>
+
+    <div class="feature-trio reveal">
+      <article class="feature">
+        <div class="big-num">40°</div>
+        <h3>HOME 专用倾角</h3>
+        <p>默认 40° 的 HOME 专用角独立于方向阈值，配合默认 15° 左右抗误触门限，均可在后台实时调整。摇图标选 App 时带出的前倾分量，不会再误启动应用。</p>
+      </article>
+      <article class="feature">
+        <div class="big-num">2.5s</div>
+        <h3>固件级长按退出</h3>
+        <p>App 内前倾保持 2.5 秒即由固件统一退出，回到并定位当前 App 的图标。即使 App 不监听按键也同样生效。</p>
+      </article>
+      <article class="feature">
+        <div class="big-num">2 ×</div>
+        <h3>轻敲投食</h3>
+        <p>板子接近水平时 1.5 秒内连续敲击两下，等效一次 HOME 短按；倾斜期间自动抑制敲击，摇动不会误投食。</p>
+      </article>
+    </div>
+
+    <div class="flow reveal">
+      <div class="flow-step"><span>01</span><strong>前倾保持</strong><p>≥ 2.5s，HOME 长按</p></div>
+      <div class="flow-arrow" aria-hidden="true">→</div>
+      <div class="flow-step"><span>02</span><strong>定位图标</strong><p>退回当前 App 图标</p></div>
+      <div class="flow-arrow" aria-hidden="true">→</div>
+      <div class="flow-step"><span>03</span><strong>左右摇</strong><p>切换应用图标</p></div>
+      <div class="flow-arrow" aria-hidden="true">→</div>
+      <div class="flow-step"><span>04</span><strong>短前倾</strong><p>启动选中 App</p></div>
+    </div>
+
+    <div class="control-note reveal">
+      <div>
+        <h3>App 内，不切 App。</h3>
+        <p>左右倾只向当前 App 投递 LEFT / RIGHT 方向键，由应用自己决定怎么响应。所有角度、长按时间、敲击灵敏度都能在手机浏览器里调，写入 NVS，重启保留。</p>
+      </div>
+      <div class="code-chip">
+        <div class="chip-bar"><i></i><i></i><i></i><span>POST /api/input</span></div>
+        <pre>fwd=25&amp;back=35&amp;left=30&amp;right=30&amp;exit=14&amp;home=40&amp;guard=15</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= APPS ================= -->
+<section class="section light" id="apps">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="kicker">应用生态</p>
+      <h2>装得上，<br>才叫生态。</h2>
+      <p class="lede">每个 App 是一个独立文件夹，放在 <code>/sd/apps/&lt;id&gt;/</code>。上传、启动、退出，全程不碰固件。应用后台由各自 Lua 路由提供，入口直达 <code>/&lt;app-id&gt;/</code>。</p>
+    </div>
+
+    <div class="app-gallery reveal">
+      <article class="app-card">
+        <div class="app-shot"><img src="assets/aquarium-neon.png" alt="赛博鱼缸真机实拍"></div>
+        <div class="app-meta"><span class="badge">官方适配</span><span class="badge outline">WebUI</span></div>
+        <h3>Cyber Aquarium</h3>
+        <p>官方 ClocTeck 应用，适配 240 × 240。轻敲投食、钓鱼模式、14 条 Lua WebUI 路由，浏览器即可投喂与调参。</p>
+        <code>/CyberAquarium/</code>
+      </article>
+      <article class="app-card">
+        <div class="app-shot"><img src="assets/weather.png" alt="天气 App 真机实拍"></div>
+        <div class="app-meta"><span class="badge">真实 HTTP</span><span class="badge outline">WebUI</span></div>
+        <h3>Weather</h3>
+        <p>默认 Open-Meteo 实况，内置中文城市经纬度表，支持自定义接口模板。城市与刷新周期在自己的 Lua 后台配置。</p>
+        <code>/weather/</code>
+      </article>
+      <article class="app-card">
+        <div class="app-shot"><img src="assets/launcher.png" alt="启动器真机实拍"></div>
+        <div class="app-meta"><span class="badge">系统体验</span></div>
+        <h3>Icon Launcher</h3>
+        <p>C + LVGL 图标轮播启动器。HOME 长按退出后自动定位刚退出的 App，左右摇切换、短按启动，无需触控。</p>
+        <code>固件内置</code>
+      </article>
+      <article class="app-card">
+        <div class="app-shot dark-shot"><img src="assets/hello.png" alt="Hello HoloCubic 真机实拍"></div>
+        <div class="app-meta"><span class="badge">Hello World</span></div>
+        <h3>Hello HoloCubic</h3>
+        <p>最小 Lua + LVGL 示例，演示字体、窗口、按键事件与 <code>app.exit()</code>，也是新应用的第一块积木。</p>
+        <code>/sd/apps/hello/</code>
+      </article>
+    </div>
+
+    <p class="gallery-foot reveal">另有 MatrixRain、ConwayLife、2048、Clock 等示例应用随工程附带；无 WebUI 的应用在控制台不显示「管理」按钮。</p>
+  </div>
+</section>
+
+<!-- ================= DEVELOPERS ================= -->
+<section class="section dark" id="developers">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="kicker">开发者</p>
+      <h2>用 Lua 写应用，<br>不用重烧固件。</h2>
+      <p class="lede">按 ClocTeck 公开契约对齐的 Lua API：同步 / 异步 HTTP、WiFi、TCP/UDP、WebSocket、MQTT、数组计算与流式 JSON，全部在同一主循环安全派发。</p>
+    </div>
+
+    <div class="dev-grid reveal">
+      <div class="code-window">
+        <div class="chip-bar"><i></i><i></i><i></i><span>weather/main.lua</span></div>
+        <pre><span class="c">-- 官方签名：http.get(url[, options]) -&gt; code, body, headers</span>
+<span class="k">local</span> ok, code, body = pcall(http.get, url, { timeout = <span class="n">5000</span> })
+<span class="k">if</span> ok <span class="k">and</span> tonumber(code) == <span class="n">200</span> <span class="k">then</span>
+  <span class="k">local</span> doc = sjson.decode(body)
+  update_weather(doc.now)
+<span class="k">end</span>
+
+<span class="c">-- App 自带后台，路由前缀 = app.route_base()</span>
+httpd.dynamic(<span class="s">"GET"</span>, base .. <span class="s">"/config"</span>, serve_cfg)
+httpd.dynamic(<span class="s">"POST"</span>, base .. <span class="s">"/config"</span>, save_cfg)</pre>
+      </div>
+      <div class="api-grid">
+        <div><strong>http</strong><span>官方签名 · options · 异步回调 · createConnection</span></div>
+        <div><strong>wifi</strong><span>STA/AP · scan · 事件回调</span></div>
+        <div><strong>net / ws / mqtt</strong><span>TCP/UDP · RFC6455 · ESP-IDF MQTT</span></div>
+        <div><strong>np / viper.buf</strong><span>纯 C 数组计算与字节缓冲</span></div>
+        <div><strong>sjson / time / file</strong><span>流式 JSON · SNTP · FATFS</span></div>
+        <div><strong>httpd / app</strong><span>动态路由 · WebUI 生命周期</span></div>
+      </div>
+    </div>
+
+    <div class="install-steps reveal">
+      <div><span>01</span><h3>连入同一局域网</h3><p>首次上电自动开 SoftAP，手机连上后在控制台配 STA；板子拿到局域网 IP。</p></div>
+      <div><span>02</span><h3>上传应用目录</h3><p>用 ClocTeck 原生 <code>PUT /api/system/fs/upload</code> 写入 <code>/sd/apps/&lt;id&gt;/</code>。</p></div>
+      <div><span>03</span><h3>一键启动与调试</h3><p>手机打开控制台启动 App；有 WebUI 的应用点「管理」直达自己的后台。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CONSOLE / CTA ================= -->
+<section class="section console-band" id="console">
+  <div class="wrap console-inner reveal">
+    <div>
+      <p class="kicker">手机端控制台</p>
+      <h2>把整台设备，<br>装进口袋。</h2>
+      <p class="lede">参考 ClocTeck DevTools 的触控规范重做：底部标签栏、卡片化应用与文件列表、44px 触控目标、原生底部弹层。连上设备 IP 就能配网、调倾角、上传和启动 App。</p>
+      <div class="cta-row">
+        <a class="btn btn-blue" href="/">打开设备控制台 <span aria-hidden="true">↗</span></a>
+        <a class="btn btn-outline" href="docs/STATUS.md">查看实现状态</a>
+      </div>
+    </div>
+    <div class="phone-mock" aria-hidden="true">
+      <div class="phone-notch"></div>
+      <div class="phone-head">◇ HoloCubic 控制台</div>
+      <div class="phone-app">Cyber Aquarium <span class="mini-tag">WebUI</span>
+        <div class="phone-btns"><i>启动</i><i>退出</i><i>管理</i></div>
+      </div>
+      <div class="phone-app">Weather <span class="mini-tag">WebUI</span>
+        <div class="phone-btns"><i>启动</i><i>退出</i><i>管理</i></div>
+      </div>
+      <div class="phone-app">2048
+        <div class="phone-btns"><i>启动</i><i>退出</i><i></i></div>
+      </div>
+      <div class="phone-tabbar"><span class="on">▦ 应用</span><span>📁 文件</span><span>⚙ 系统</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SPECS ================= -->
+<section class="section light" id="specs">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="kicker">技术规格</p>
+      <h2>每一处，<br>都有据可查。</h2>
+    </div>
+    <div class="spec-cols reveal">
+      <div class="spec-col">
+        <h3>硬件 · 微雪 ESP32-S3-LCD-1.3-C 棱镜版</h3>
+        <dl>
+          <div><dt>主控</dt><dd>ESP32-S3，16 MB Flash + 8 MB OPI PSRAM</dd></div>
+          <div><dt>显示</dt><dd>1.3" 240 × 240 ST7789V2 SPI，40 MHz，棱镜 MADCTL 0x88 / yoff 80 / INVON</dd></div>
+          <div><dt>姿态</dt><dd>QMI8658（I2C 0x6B），50 Hz 采样 / 25 Hz IMU 事件</dd></div>
+          <div><dt>扩展</dt><dd>TF 卡（/sd，无卡回退片上 FATFS）、WS2812 RGB、CH343P USB-UART0</dd></div>
+          <div><dt>输入</dt><dd>无物理按键，姿态等效 HOME / 方向 / 敲击</dd></div>
+          <div><dt>供电</dt><dd>USB Type-C，无内置电池</dd></div>
+        </dl>
+      </div>
+      <div class="spec-col">
+        <h3>软件 · HoloCubic OS Runtime</h3>
+        <dl>
+          <div><dt>底座</dt><dd>ESP-IDF v5.4，Lua 5.5，LVGL 8.3</dd></div>
+          <div><dt>应用契约</dt><dd>ClocTeck HTTP FS API · <code>/audio/api/settings</code> · <code>/&lt;app-id&gt;/</code> Lua WebUI</dd></div>
+          <div><dt>扩展接口</dt><dd><code>/api/apps</code> · <code>/api/launch</code> · <code>/api/input</code> · <code>/api/screenshot</code> · <code>/api/panel</code> · <code>/api/webui</code></dd></div>
+          <div><dt>验证方式</dt><dd>真机 + QEMU 硬件级模拟（Python 模拟器已弃用）</dd></div>
+          <div><dt>持久化</dt><dd>NVS 保存 Wi-Fi、倾角、HOME 门限与音量</dd></div>
+          <div><dt>文档</dt><dd><code>docs/STATUS.md</code> 为唯一实现状态真源</dd></div>
+        </dl>
+      </div>
+    </div>
+
+    <div class="tier-row reveal">
+      <div><span>Tier 0</span><strong>同板即插即用</strong><p>240 × 240 微雪棱镜板，完整真机验收</p></div>
+      <div><span>Tier 1</span><strong>契约兼容</strong><p>ClocTeck 公开 HTTP 与 Lua API 对齐</p></div>
+      <div><span>Tier 2</span><strong>板级抽象</strong><p>多板 profile 与逻辑分辨率层（设计中）</p></div>
+      <div><span>Tier 3</span><strong>生态扩展</strong><p>服务化、权限模型与包分发（规划）</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= FOOTER ================= -->
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <div class="footer-brand">
+      <span class="brand-mark small" aria-hidden="true"><span></span></span>
+      <div>
+        <strong>HoloCubic OS</strong>
+        <p>面向棱镜透明显示的开源桌面生态。</p>
+      </div>
+    </div>
+    <div class="footer-links">
+      <div><h4>文档</h4><a href="docs/STATUS.md">实现状态</a><a href="docs/LUA-API.md">Lua API</a><a href="docs/CLOCTECK-HTTP-COMPAT.md">HTTP 契约</a><a href="docs/ECOSYSTEM-VISION.md">生态愿景</a></div>
+      <div><h4>参与</h4><a href="docs/CONTRIBUTING.md">贡献规范</a><a href="docs/REPOSITORY-LAYOUT.md">目录结构</a><a href="docs/BRINGUP.md">上板指南</a><a href="docs/QEMU-VERIFY.md">QEMU 验证</a></div>
+      <div><h4>致谢</h4><a href="https://github.com/peng-zhihui/HoloCubic" target="_blank" rel="noopener">HoloCubic · 稚晖君</a><a href="https://github.com/clocteck/holocubic-apps" target="_blank" rel="noopener">ClocTeck 应用契约</a><a href="https://clocteck.com/pages/holocubic" target="_blank" rel="noopener">ClocTeck 官网</a></div>
+    </div>
+  </div>
+  <div class="wrap footer-bottom">
+    <span>本站点展示的工程状态以 <code>docs/STATUS.md</code> 为准 · 所有屏幕画面均为真机实拍</span>
+    <span>Open Source · Lua · LVGL · ESP32-S3</span>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
