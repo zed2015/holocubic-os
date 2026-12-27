@@ -31,6 +31,25 @@
     });
   }
 
+  /* 控制台位于设备局域网，公网站点通过输入设备 IP 跳转 */
+  var openConsole = document.getElementById('open-console');
+  if (openConsole) {
+    openConsole.addEventListener('click', function (e) {
+      e.preventDefault();
+      var host = window.prompt(
+        '输入设备 IP 以打开控制台\n（STA：192.168.1.16；SoftAP：192.168.4.1）',
+        '192.168.1.16'
+      );
+      if (!host) return;
+      host = host.trim();
+      if (!/^[A-Za-z0-9.-]+(?::\d+)?$/.test(host)) {
+        window.alert('设备地址格式不正确');
+        return;
+      }
+      window.location.href = 'http://' + host + '/';
+    });
+  }
+
   if (!reduce && 'IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
