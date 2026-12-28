@@ -57,7 +57,22 @@ ClocTeck 官方硬件输入（`clocteck.com/pages/holocubic`、`holocubic-apps/R
 | DOWN | 后倾 `roll < -35°` | `key.DOWN` 完整序列 |
 | 摇一摇 / 后倾 2.5 s | 物理摇晃 / 后倾保持 2.5 s | 原生 `app.on("imu")`、`imu.raw()`（鱼缸投食 / 切钓鱼模式） |
 
-**分方向阈值 + HOME 专用角**：前倾(UP 对角) 25°、后倾(DOWN) 35°、左倾(LEFT) 30°、右倾(RIGHT) 30°、回正滞回 14°（各方向进入角 12–85° 可调，滞回自动保证低于最小进入角至少 4°）；**HOME 键专用前倾角 `home` 默认 40°**（20–85°），**左右倾抗误触门限 `guard` 默认 15°**（5–45°，横向倾达此角即抑制 HOME）。这样左右摇选图标带出的前倾分量不会误触发 HOME 短按直接启动 App；想让 HOME 更灵敏可把 `home` 调低（如 30°）。倾斜超过回正角期间不识别敲击，避免摇动误投食。固件后台「系统 → ClocTeck 输入等效层」提供七个角度输入框与「保存阈值 / 恢复默认」按钮，也可通过 `GET/POST /api/input?fwd=&back=&left=&right=&exit=&home=&guard=`（或 `*_deg`）设置；`enter=` 作为兼容参数一次设置四个方向，`reset=1` 恢复默认。所有阈值与长按/敲击参数写入 NVS `"hc_input"`，重启保留。
+**分方向阈值 + HOME 专用角**：真机调优默认已固化为 `firmware/components/hc_hal/include/hc_hal.h` 的 `HC_INPUT_*_DEFAULT_*` 单一真源（新设备 / 清除 NVS `"hc_input"` 时生效，已存 NVS 值仍优先覆盖；`hc_hal.c` 旧 `HC_TILT_*` 宏仅保留兼容别名）：
+
+| 参数 | 编译默认宏 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `profile` | —（代码默认 `HC_INPUT_PROFILE_HOME`） | `home` | 前倾=HOME、左/右倾=LEFT/RIGHT、后倾=DOWN、前左对角=UP |
+| `fwd` | `HC_INPUT_FWD_DEFAULT_DEG` | `25°` | 前倾 / UP 对角进入角（各方向进入角 12–85° 可调） |
+| `back` | `HC_INPUT_BACK_DEFAULT_DEG` | `35°` | 后倾 DOWN 进入角 |
+| `left` / `right` | `HC_INPUT_LEFT_DEFAULT_DEG` / `HC_INPUT_RIGHT_DEFAULT_DEG` | `30°` / `30°` | 左 / 右倾进入角 |
+| `exit` | `HC_INPUT_EXIT_DEFAULT_DEG` | `14°` | 回正滞回，自动保证低于最小进入角至少 4° |
+| `home` | `HC_INPUT_HOME_DEFAULT_DEG` | `40°` | HOME 键专用前倾角（20–85°） |
+| `guard` | `HC_INPUT_GUARD_DEFAULT_DEG` | `15°` | 左右倾抗误触门限（5–45°，`\|pitch\|` 达此角即抑制 HOME） |
+| `home_long_ms` | `HC_INPUT_HOME_LONG_DEFAULT_MS` | `2500 ms` | 前倾保持触发 HOME 长按退出 |
+| `tap_g` / `tap_count` | `HC_INPUT_TAP_G_DEFAULT` / `HC_INPUT_TAP_COUNT_DEFAULT` | `0.25 g` / `2` | 1.5 s 内轻敲 2 下合成 HOME 短按 |
+| `flip` | `HC_INPUT_FLIP_DEFAULT` | `true` | 仅取反 roll 使前倾为正，pitch 保持左倾为正 |
+
+这样左右摇选图标带出的前倾分量不会误触发 HOME 短按直接启动 App；想让 HOME 更灵敏可把 `home` 调低（如 30°）。倾斜超过回正角期间不识别敲击，避免摇动误投食。固件后台「系统 → ClocTeck 输入等效层」提供七个角度输入框与「保存阈值 / 恢复默认」按钮，也可通过 `GET/POST /api/input?fwd=&back=&left=&right=&exit=&home=&guard=`（或 `*_deg`）设置；`enter=` 作为兼容参数一次设置四个方向，`reset=1` 恢复默认。所有阈值与长按/敲击参数写入 NVS `"hc_input"`，重启保留。
 
 **方向约定**：`flip` 只修正微雪板 QMI8658 前后轴（`roll` 前倾为正），`pitch` 保持左倾为正，与官方 CyberAquarium 的水面倾角、主页面左右选 App 一致；NVS `"hc_input"/"flip"` 持久化。
 **轻敲投食**：`hc_event.c` 在 50 Hz 采样中检测 20 ms 加速度突变，仅在板子接近水平（`|roll|,|pitch| <= exit_deg`）时，1.5 s 内累计 `tap_count` 次（默认 2，`tap_g=0.25g`）就合成一次 HOME 短按；官方 CyberAquarium 已本地补丁为「观赏模式 HOME 短=投食，钓鱼模式 HOME 短=拉杆」（`sim/sd/apps/CyberAquarium/main.lua`），因此**敲两下板子或短前倾都能投食**。
@@ -68,7 +83,7 @@ ClocTeck 官方硬件输入（`clocteck.com/pages/holocubic`、`holocubic-apps/R
 `GET/POST /api/imu?flip=1|0|toggle` 可即时翻转前后方向，结果持久化在 NVS `"hc_input"/"flip"`（重启/重烧不丢）。
 
 **内置图标选择界面（`firmware/main/hc_launcher.c`）**：纯 C + LVGL，不依赖 Lua VM / SD 卡。
-前台 App 退出后自动显示（替代黑屏），并自动定位到**刚退出 App 的图标**；左/右倾切换其他 App 图标，短按 HOME（前倾轻点）启动选中 App。
+前台 App 退出后自动显示（替代黑屏），并自动定位到**刚退出 App 的图标**；左/右倾切换其他 App 图标，短按 HOME（前倾轻点）启动选中 App。配网屏仅在真正需要配网时出现（见 §4）；已连网（含 AP 常开）或 App 退出时直接回图标轮播，不会永久停在连网二维码界面。
 交互约定：App 内前倾保持 ≥2.5s（HOME 长按）→ 退回图标选择界面（定位当前 App 图标）→ 左右摇切图标 → 短按 HOME 启动。**App 运行期间左/右倾仅投递 LEFT/RIGHT 给 App 本身，绝不切 App**（避免鱼缸水面倾斜与 2048 方向操作误切）。也可在网页控制台「应用」页直接点启动。
 
 **可部署的官方 App（`sim/sd/apps/`，均为官方 320×240 源码改 240×240）**：
@@ -80,7 +95,7 @@ ClocTeck 官方硬件输入（`clocteck.com/pages/holocubic`、`holocubic-apps/R
 - 备选 `tools/optional_apps/FluidPendant`：FLIP 风格流体挂件，IMU 倾斜驱动；`HC_MAX_LUA_SOURCE` 已放宽至 96KB，待部署。
 - `weather`：精简 240×240 天气卡片（官方 320×240 原版保留为 `sim/sd/apps/weather/main.upstream.lua`），复用官方背景与图标资源。固件 `http.get/post` 已基于 `esp_http_client` 实装，天气 App **由板子直接发起真实 HTTP 请求**：默认走 Open-Meteo（免费无 Key、支持中文城市名，先 geocoding 按城市名取经纬度，再拉实况并映射 WMO code 到官方背景/图标），后台只需填城市名（如「武汉」）；`weather.json` 的 `api_url` 可配置自定义接口（占位符 `{city}/{lat}/{lon}`，返回 `{"code":"200","now":{...}}`），`refresh_s` 控刷新周期（默认 600s），实况缓存写回 `weather.json` 供离线显示。天气后台由 `weather/main.lua` 自己用 `httpd.dynamic` 注册在 `/weather/`（含 `admin.html`、`/config`、`/refresh`），固件不内置天气后台。
 
-**App 后台管理页（全部由 App Lua 提供）**：遵循 ClocTeck 契约 `app.route_base()` = `/<app-id>`，各 App 用 `httpd.dynamic()` 注册自己的 WebUI（如官方鱼缸 `/CyberAquarium/` 的 `control.html`、天气 `/weather/` 的 `admin.html`），App 退出时路由自动注销。固件控制台「应用」页操作区固定为「启动 / 退出 / 管理」三列对齐，「管理」在第三列，仅对 `app.info` 声明 `allow_webui = true` 的 App 显示按钮，非运行态置灰、其余 App 第三列留空；按钮直接打开 `/<app-id>/`（无 admin 前缀），没有注册 WebUI 的 App（MatrixRain / ConwayLife / 2048 等）不显示该按钮。固件 `GET /api/webui` 返回当前已注册的 Lua 路由表供控制台判断按钮可用性。
+**App 后台管理页（全部由 App Lua 提供）**：遵循 ClocTeck 契约 `app.route_base()` = `/<app-id>`，各 App 用 `httpd.dynamic()` 注册自己的 WebUI（如官方鱼缸 `/CyberAquarium/` 的 `control.html`、天气 `/weather/` 的 `admin.html`），App 退出时路由自动注销。固件控制台「应用」页操作区固定为「启动 / 退出 / 管理」三列对齐，「管理」在第三列；无 WebUI 的 App 第三列留空。对 `app.info` 声明 `allow_webui = true` 或已注册 Lua 路由的 App 显示可点「管理」按钮（不再因未运行而置灰）：点击先查 `GET /api/webui?id=<app>`，若 `live=false` 则自动 `POST /api/launch?id=<app>` 并轮询至就绪，随后直达 `/<app-id>/`（无 admin 前缀）；当前 `CyberAquarium`、`weather` 有 WebUI 路由，`MatrixRain` / `ConwayLife` / `2048` 等无路由 App 第三列留空。固件 `GET /api/webui` 在保留 `ok/foreground/routes` 的基础上扩展 `webui_apps`/`live_apps` 及 `?id=<app>` 查询（详见 [`CLOCTECK-HTTP-COMPAT.md`](CLOCTECK-HTTP-COMPAT.md) §3.1）。
 
 托管组件依赖（`firmware/main/idf_component.yml`）：`espressif/lua ^5.5.1`、`lvgl/lvgl ~8.3.11`、`espressif/esp_lcd_sh8601 ^1.0.0`（已不用于真机显示）、`espressif/led_strip ^3.0.0`。
 
@@ -136,7 +151,7 @@ python -m esptool --chip esp32s3 -b 460800 --before default_reset --after hard_r
 5. `hc_hal` Wi-Fi：首次为 SoftAP `HoloCubic-XXXX`（`192.168.4.1`），已配 STA 则打印 STA IP
 6. `hc_http`：`admin HTTP server listening on :80`；`hc_appmgr`：扫描 `/sd/apps` 结果
 
-**首板上电连网（手机向导，参考 ClocTeck 闭环）**：无 NVS 凭据时屏幕自动显示 **SETUP WIFI** 配网卡片（热点名 `HoloCubic-XXXX`、地址 `192.168.4.1`、二维码）。手机扫码或连热点后打开 `http://192.168.4.1/`，在「系统」页点**扫描网络** → 点选家庭 SSID → 输密码 → 异步连接（轮询进度）→ 成功后屏幕显示 **CONNECTED** + 新 IP + 二维码（12 s 后回图标轮播），手机切回原 Wi-Fi 扫码/点「打开控制台」即可进入 `http://<设备IP>/`；亦可访问 `http://holocubic-XXXX.local`。凭据存 NVS `"hc_wifi"`，默认 STA 连上 30 s 后关闭 SoftAP（控制台可开「AP 常开」）；输错密码或路由器断电退避 6 次后自动回退 SoftAP，不会卡在离线态。
+**首板上电连网（手机向导，参考 ClocTeck 闭环）**：无 NVS 凭据时屏幕自动显示 **SETUP WIFI** 配网卡片（热点名 `HoloCubic-XXXX`、地址 `192.168.4.1`、二维码）。手机扫码或连热点后打开 `http://192.168.4.1/`，在「系统」页点**扫描网络** → 点选家庭 SSID → 输密码 → 异步连接（轮询进度）→ 配网成功一次性显示 **CONNECTED** + 新 IP + 二维码（12 s 后回图标轮播，任意倾斜可跳过，App 退出不再重弹），手机切回原 Wi-Fi 扫码/点「打开控制台」即可进入 `http://<设备IP>/`；亦可访问 `http://holocubic-XXXX.local`。凭据存 NVS `"hc_wifi"`，默认 STA 连上 30 s 后关闭 SoftAP（控制台可开「AP 常开」）；输错密码或路由器断电退避 6 次后自动回退 SoftAP 并进入 `HC_WIFI_STATE_REPROVISION`（真正需要用户重配时才显示 `SETUP WIFI`），不会卡在离线态。
 
 **控制台自助重配**：「重新配网」进入 APSTA 配网态（保留原凭据），「忘记网络」清凭据回 `UNPROVISIONED` 配网态；也支持 SmartConfig（EspTouch）。命令行等价接口：`GET /api/wifi/scan`、`POST /api/wifi`（JSON `{"ssid":"...","pass":"...","async":1}`）、`POST /api/wifi/provision`、`POST /api/wifi/forget`、`POST /api/wifi/smartconfig`、`POST /api/wifi/ap`；详见 [`WIFI-PROVISIONING-PLAN.md`](WIFI-PROVISIONING-PLAN.md)。
 

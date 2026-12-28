@@ -1,6 +1,6 @@
 # Lua API 覆盖清单（固件实现 · 对照 ClocTeck `README_LUA.md`）
 
-> 最后同步：**2026-12-27**。覆盖状态以 [`STATUS.md`](STATUS.md) 为单一真源；官方接口定义见 `../ref/vibeboard-runtime-gpl/upstream/holocubic-apps/README_LUA.md`。
+> 最后同步：**2026-12-28**。覆盖状态以 [`STATUS.md`](STATUS.md) 为单一真源；官方接口定义见 `../ref/vibeboard-runtime-gpl/upstream/holocubic-apps/README_LUA.md`。
 > 所有模块作为全局表注入，无需 `require`；`os`、`io`、`package` 不开放。固件实现主要在 `firmware/components/hc_lua/src/`。
 
 ## 1. 模块总览
@@ -78,7 +78,9 @@ http.createConnection(url[, method][, options])    -- connection
 | `file` | `rmdir(path)`、真实 `close([fd])`（无参关闭最近打开的 fd）；原有 `open/read/readline/write/writeline/seek/flush/exists/list/mkdir/remove/rename/listdir/stat/getcontents/putcontents` |
 | `key` | `key.off(code, type)` 按事件类型精确解绑（位掩码过滤）；`key` 表同时注册别名 `keys` |
 | `sys` | 原有 `version/usage/setbrightness/getbrightness/setled/getled/setcpufreq/getcpufreq`，新增 `getvolume/setvolume`（对应 `GET/POST /audio/api/settings`） |
-| `httpd` | `start/stop/static/dynamic/unregister` + `INDEX_NONE`，`app.route_base()` = `/<app-id>` |
+| `httpd` | `start/stop/static/dynamic/unregister` + `INDEX_NONE`，`app.route_base()` = `/<app-id>`；`app.list()` / `app.current()` 返回的表含 `allow_webui`（来自 `app.info` 文件），配合 `/api/webui?id=<app>` 的 `live` 判定 WebUI 是否就绪 |
+
+**WebUI 契约（2026-12-28）**：App 的 `app.info` 中 `allow_webui = true` 声明具备 WebUI 能力；`httpd.dynamic()` 注册 `app.route_base() .. "/"` 及子路由后，`GET /api/webui?id=<app>` 的 `live=true` 表示后台可立即打开，前端「管理」按钮据此自动启动并直达 `/<app-id>/`（无 `/admin`）；`GET /api/webui` 的 `webui_apps` / `live_apps` 为向后兼容追加字段，详见 [`CLOCTECK-HTTP-COMPAT.md`](CLOCTECK-HTTP-COMPAT.md) §3.1。
 
 ## 7. 实现要点与历史记录
 

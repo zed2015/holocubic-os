@@ -49,7 +49,7 @@
 
 - 包目录：`/sd/apps/<id>/`，含 `app.info`、`main.lua`、资源与可选 `web/`。
 - 后台管理**归属 App 自己**：App 通过 `httpd.dynamic` 注册 `app.route_base() .. "/"` 首页及子路由；固件不内置任何特定 App 的后台表单。
-- 设备控制台（`/`、`/devtools/`）只做设备级管理（应用启停、文件、Wi-Fi、输入、系统信息），并依据 `/api/webui` 仅对已声明且已注册路由的 App 显示「管理」入口。
+- 设备控制台（`/`、`/devtools/`）只做设备级管理（应用启停、文件、Wi-Fi、输入、系统信息）；`/api/webui` 在保留 `ok/foreground/routes` 的前提下向后兼容扩展 `webui_apps`（`app.info` 声明 `allow_webui`）与 `live_apps`（已注册 Lua 路由），并支持 `?id=<app>` 查询 `allow_webui/live/url/routes`，使控制台对已声明 WebUI 能力的 App 显示可点「管理」入口并在未运行时自动启动直达 `/<app-id>/`，固件仍不内置任何特定 App 后台。
 
 ## 3. 兼容等级（Compatibility Tiers）
 

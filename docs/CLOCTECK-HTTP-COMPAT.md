@@ -41,12 +41,12 @@
 
 - `httpd.start(cfg)` / `stop()` / `static(route, content_type)` / `dynamic(method, route, handler)` / `unregister(method, route)`。
 - 响应表字段：`status`、`type`、`headers`、`body` 或 `getbody`；请求字段：`method`、`uri`、`query`、`headers`、`getbody()`。
-- `app.route_base()` 返回当前 App 的 WebUI 前缀；底层通过「是否注册了 `route_base .. "/"` 首页路由」判断该 App 有没有 WebUI；`app.info` 里 `allow_webui = true` 用于 Service。
-- 因此官方 App 的网页控制（赛博鱼缸投喂/选鱼、mp3_player/radio 网页管理、settings、wifi_guide）都是「Service 启动后注册 `/<app-id>/...` 路由」，不是固件内建页面。
+- `app.route_base()` 返回当前 App 的 WebUI 前缀；底层通过「是否注册了 `route_base .. "/"` 首页路由」判断该 App 有没有 WebUI；`app.info` 文件里 `allow_webui = true` 声明该 App 具备 WebUI 能力（`/api/apps` 与 Lua `app.list()` / `app.current()` 均返回此字段）。
+- 因此官方 App 的网页控制（赛博鱼缸投喂/选鱼、mp3_player/radio 网页管理、settings、wifi_guide）都是「Service 启动后注册 `/<app-id>/...` 路由」，不是固件内建页面；本固件 `/api/webui` 在此基础上向后兼容扩展了按 App 维度的能力清单（见 §3.1）。
 
 ## 3. 本固件实现状态
 
-### 已实现（2026-12-27 更新；状态单一真源见 `STATUS.md`）
+### 已实现（2026-12-28 更新；状态单一真源见 [`STATUS.md`](STATUS.md)）
 
 | 项 | 位置 | 状态 |
 |---|---|---|
@@ -55,8 +55,8 @@
 | `/api/system/fs/upload`：**PUT** raw body（ClocTeck 原生）+ 保留旧 **POST** | `hc_http.c` | ✅ |
 | `/api/system/fs/mkdir` / `rename`（兼容 `path/new_path`） / `remove` / `rmdir`（仅空目录） | `hc_http.c` | ✅ |
 | `GET/POST /audio/api/settings`（`?volume=0..100`，NVS `"hc_audio"/"volume"`） | `hc_http.c` + `hc_lua_bindings.c` | ✅ 2026-12-27 |
-| `GET /api/webui`：返回当前已注册 Lua 路由与 `foreground` | `hc_http_lua.c` + `hc_http.c` | ✅ 2026-12-27 |
-| 内置网页控制台 `GET /`、`GET /devtools/`，`/codeeditor/` → 302 `/devtools/`；**不含 `/admin/*` 假后台**，App 列表直达 `/<app-id>/`；2026-12-27 适配手机浏览器（ClocTeck DevTools 浅色触控规范） | `hc_http/web/index.html` + `tools/gen_http_web.py` 内嵌 | ✅ |
+| `GET /api/webui`：原有 `ok/foreground/routes` 保留；2026-12-28 向后兼容扩展 `webui_apps`/`live_apps` 与 `?id=<app>` 查询（见 §3.1） | `hc_http_lua.c` + `hc_http.c` | ✅ 2026-12-27 新增，2026-12-28 扩展 |
+| 内置网页控制台 `GET /`、`GET /devtools/`，`/codeeditor/` → 302 `/devtools/`；**不含 `/admin/*` 假后台**，App 列表直达 `/<app-id>/`；手机端适配（ClocTeck DevTools 浅色触控规范）；2026-12-28 修复「管理」按钮全灰并支持自动启动后直达 | `hc_http/web/index.html` + `tools/gen_http_web.py` 内嵌 | ✅ 固件已实现，真机验收进行中 |
 | 旧管理接口 `/api/apps`、`/api/launch`(`/launch`)、`/api/stop`、`/api/rescan`(`/rescan`)、`/api/info`(`/info`) | `hc_http.c` | ✅ 保留 |
 | 真机抓图 `GET /api/screenshot`：返回 240×240 16bpp BMP565（`BI_BITFIELDS`，由 LVGL flush 旁路维护 PSRAM 影子帧缓冲，逐区域累积以支持局部刷新；QEMU 直读 VRAM） | `hc_http.c` + `hc_hal.c` | ✅ 本固件扩展，用于无回读通道的 ST7789V2 屏幕调试 |
 | 调屏 `GET /api/panel[?madctl=0x88&yoff=80&inv=1]`：运行时改 ST7789 MADCTL / 行偏移 / 反色，返回当前参数 | `hc_http.c` + `hc_hal.c` | ✅ 本固件扩展，棱镜/无棱镜对屏无需重烧 |
@@ -64,7 +64,18 @@
 | 桌面孪生与契约门禁：`sim/admin_http.py` 同步 19 条路由，`tools/contract_check.py` 支持 PUT/DELETE | `sim/`、`tools/` | ✅ 5/5 |
 | 回归：`unittest` 23/23（新增 `sim/tests/test_http_fs.py` 3 项） | `sim/tests/` | ✅ |
 
-网页控制台功能：应用（列表/启动/退出/重扫）、文件（浏览 `/sd`、新建目录、多文件上传走 `PUT /api/system/fs/upload`、重命名、删除文件/空目录）、系统（`/api/info` 实时刷新 + 接口速查）。单文件 HTML 约 13 KB，随固件内嵌，无外部依赖。
+网页控制台功能：应用（列表/启动/退出/重扫/管理）、文件（浏览 `/sd`、新建目录、多文件上传走 `PUT /api/system/fs/upload`、重命名、删除文件/空目录）、系统（`/api/info` 实时刷新 + 接口速查）。控制台 HTML（`web/index.html` 约 50 KB）由 `tools/gen_http_web.py` 生成 `src/hc_http_web_html.h` 随固件内嵌，无外部依赖。
+
+### 3.1 `GET /api/webui` 向后兼容扩展（2026-12-28）
+
+原有 `ok`、`foreground`、`routes` 字段与类型全部保留，仅追加按 App 维度的清单，旧调用方无需改动。
+
+| 形式 | 返回字段 | 说明 |
+|---|---|---|
+| `GET /api/webui` | `ok`, `foreground`, `routes`（原样保留）+ `webui_apps`, `live_apps` | `webui_apps`：`app.info` 声明 `allow_webui = true` 的 App id 数组；`live_apps`：当前已注册 Lua httpd 路由（匹配 `/<id>` 或 `/<id>/...`，按分隔符精确匹配避免前缀误命中）的 App id 数组 |
+| `GET /api/webui?id=<app>` | `ok`, `id`, `foreground`, `allow_webui`, `live`, `url`, `routes` | App 不存在返回 `404 {"ok":false,"err":"app not found"}`；`allow_webui` 来自 `app.info`；`live` 表示 `route_base()` 首页路由已注册；`url` 恒为 `/<app-id>/`；`routes` 为该 App 的活动路由数组 |
+
+配套前端行为：App 列表操作列固定「启动 | 退出 | 管理」三列；有 `allow_webui` 或已注册路由的 App 显示可点的「管理」按钮（不再因未运行而置灰），点击先查 `?id=<app>`，若 `live=false` 则自动 `POST /api/launch?id=<app>` 并轮询至 `live=true`，随后直达 `/<app-id>/`（无 `/admin`）；无 WebUI 路由的 App 第三列留空。当前 `CyberAquarium`、`weather` 有 WebUI 路由。
 
 | Lua `httpd` 模块（`start/stop/static/dynamic/unregister/INDEX_NONE`） | `hc_http/src/hc_http_lua.c` + `hc_http.c` 通配路由 | ✅ 2026-12-26 |
 | `/<app-id>/...` App WebUI 路由（`app.route_base()` 返回真实 `/<id>`，64 条动态路由表，请求经主循环队列回调 Lua handler） | `hc_http_lua.c`、`hc_appmgr.c` | ✅ 2026-12-26 |
@@ -102,6 +113,7 @@ curl -X PUT --data-binary @hello/app.info "http://$IP/api/system/fs/upload?path=
 curl -X POST "http://$IP/api/rescan"
 curl -X POST "http://$IP/api/launch?id=hello"
 curl "http://$IP/api/info"
+curl "http://$IP/api/webui?id=weather"       # 查询 App WebUI 能力与活动路由
 curl -X DELETE "http://$IP/api/system/fs/remove?path=/sd/apps/hello/main.lua"
 ```
 

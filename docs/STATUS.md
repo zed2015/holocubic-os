@@ -1,7 +1,7 @@
 # 实现状态单一真源（STATUS）
 
 > **维护铁律**：任何代码、后台、交互、配置或 App 改动后，必须在同一轮同步更新本文件与对应专题文档，不等用户询问。规范见 [`CONTRIBUTING.md`](CONTRIBUTING.md)。
-> 最后同步：**2026-12-28**（iOS 式分层架构落地：`hc_board` 板级 profile + `hc_display` 逻辑/物理缩放与 safeArea + `hc_layout` Cassowary 约束求解器 + `hc`/`layout` Lua 超集 API；QEMU 240×240 直通与 320×240 letterbox 双模式实测通过）
+> 最后同步：**2026-12-28**（iOS 式分层架构落地：`hc_board` 板级 profile + `hc_display` 逻辑/物理缩放与 safeArea + `hc_layout` Cassowary 约束求解器 + `hc`/`layout` Lua 超集 API，QEMU 240×240 直通与 320×240 letterbox 双模式实测通过；本轮修复 launcher 配网回归、固化输入默认值、新增 `HC_WIFI_STATE_REPROVISION`、修复 App「管理」按钮全灰，并上线官网文档阅读页；**真机验收完成**，LAN `192.168.1.10`，NVS 旧角度键需 `POST /api/input?reset=1` 重置，详见 §7）
 
 ---
 
@@ -12,6 +12,7 @@
 | 板级 profile：微雪 ESP32-S3-LCD-1.3-C 棱镜版 | ✅ 真机跑通 | R16N8：16 MB Flash + 8 MB OPI PSRAM，240×240 ST7789V2 SPI（SCK40/MOSI41/DC38/CS39/RES42/BL20，40 MHz），棱镜 `MADCTL=0x88`/`yoff=80`/`INVON` |
 | QMI8658 (0x6B, SDA47/SCL48)、WS2812 (GPIO15)、TF 卡 `/sd`、片上回退 | ✅ | 50 Hz IMU 采样 + 25 Hz `HC_EV_IMU`；影子帧缓冲 `/api/screenshot` BMP565 |
 | QEMU 硬件级模拟 | ✅ | `esp_develop_9.2.2_20261109`，`open_eth` + `hostfwd tcp::8080-:80`；见 [`QEMU-VERIFY.md`](QEMU-VERIFY.md) |
+| 启动器与配网屏 `hc_launcher` | ✅ 真机验收通过 | 修复配网引入的回归：App 退出后不再永久停在连网二维码界面；仅未配网 / 配网中 / `REPROVISION`（含断线回退 SoftAP）显示 `SETUP WIFI` 二维码，配网成功一次性 12 s IP+二维码提示后回图标轮播；已连网（含 AP 常开）直接回主页图标轮播；QEMU 下隔离虚拟 Wi-Fi 状态；真机 `/api/screenshot` 垂直翻转校正后为 `2048` 图标网格，`foreground=2048`，未停留在配网二维码界面 |
 | 板级 profile 层 `hc_board` | ✅ 已落地 | 编译期单一真源（微雪棱镜 / ClocTeck 320×240 / QEMU RGB / Generic R16N8），`Kconfig` 可选逻辑画布与 fit 策略；`hc_hal.h` 保留兼容别名 |
 | 显示抽象层 `hc_display` | ✅ QEMU 双模式验收 | traits（logic/phys/viewport/safeArea/scale/fit/prism/passthrough）、正逆坐标统一映射、定点最近邻 letterbox 缩放 + 一行缓冲；320×240→240×240（0.75×、上下 30px 黑边）QEMU 实拍通过 |
 | 约束布局层 `hc_layout`（Amoeba/Cassowary） | ✅ QEMU 验收 | MIT 单文件求解器（Auto Layout 同源算法），Lua `layout.new/constraint/solve` + 声明式锚点 + `hc.traits/api_level/safe_area`；见 [`LUA-API.md`](LUA-API.md) |
@@ -23,8 +24,9 @@
 - App 内左/右倾只投递 LEFT/RIGHT 方向键，**不切 App**。
 - 前倾保持 ≥2500 ms = HOME 长按 → 固件统一退出前台 App，退回并定位刚退出 App 的图标。
 - 图标界面左右摇切图标；短前倾（HOME 专用角）= 启动选中 App。
-- 后台可配：`fwd/back/left/right/exit/home/guard/long_ms/tap_g/tap_count/flip/reset`，NVS `"hc_input"` 持久化。默认 `fwd=25° back=35° left=30° right=30° exit=14° home=40° guard=15° long_ms=2500`。
+- 后台可配：`fwd/back/left/right/exit/home/guard/long_ms/tap_g/tap_count/flip/reset`，NVS `"hc_input"` 持久化。编译默认单一真源为 `hc_hal.h` 的 `HC_INPUT_*_DEFAULT_*`（真机调优值固化，`hc_hal.c` 旧 `HC_TILT_*` 宏仅作兼容别名）：`profile=home`、`fwd=25° back=35° left=30° right=30° exit=14° home=40° guard=15°`、`home_long_ms=2500`、`tap_g=0.25`、`tap_count=2`、`flip=true`（仅取反 roll 使前倾为正，pitch 保持左倾为正）。新设备或清除 NVS 时生效，NVS `"hc_input"` 已存值仍优先覆盖。
 - `|pitch| >= guard` 时抑制 HOME，倾斜期间不做敲击识别，避免摇图标误进 App。
+- **真机 NVS 注意事项（2026-12-28 验收）**：旧设备 NVS `"hc_input"` 已存的角度键会覆盖上述新编译默认值；本轮烧录后首次启动串口日志仍为 `fwd/back/left/right=20/20/20/20 deg, exit=10, home=20/guard=10 deg, home_long=2500ms, flip=true, tap=0.25x2`。执行 `POST /api/input?reset=1` 擦除旧角度键并恢复固件默认（保留 `flip` 校准键），随后 `GET /api/input` 复验为 `profile=home, fwd=25, back=35, left=30, right=30, exit=14, enter=25, home=40, guard=15, flip=true, home_long_ms=2500, tap_g=0.25, tap_count=2`，`last_error:""`。未通过硬件 RESET 复验串口启动行（固件无 HTTP 重启接口，需人工按 RESET 确认）。
 
 ## 3. HTTP 契约实现矩阵
 
@@ -38,7 +40,7 @@
 | `/devtools/api/*`（官方 devtools App 16 条路由） | 🟡 未实现 | 页面层已有等价文件管理；可在后续部署官方 `devtools` Lua service 补齐 |
 | App WebUI `/<app-id>/...` | ✅ | Lua `httpd.dynamic` + `app.route_base()`；固件不内置特定 App 后台 |
 | 控制台 `/`、`/devtools/` 手机端适配 | ✅ **2026-12-27** | 参考 ClocTeck DevTools 浅色触控规范：`viewport-fit=cover` / 安全区、≤720px 底部标签栏、App/文件卡片化、44px 触控、16px 输入防 iOS 缩放、底部 sheet 替代 `prompt/confirm`；桌面保持三列表格对齐 |
-| `/api/webui` | ✅ 本固件扩展 | 返回当前已注册 Lua 路由表与 `foreground` |
+| `/api/webui` | ✅ 本固件扩展（2026-12-28 向后兼容扩展，真机验收通过） | 无参保留 `ok/foreground/routes`，追加 `webui_apps`（`app.info` 声明 `allow_webui`）与 `live_apps`（已有 Lua 路由）；`?id=<app>` 返回 `ok/id/foreground/allow_webui/live/url/routes`（详见 [`CLOCTECK-HTTP-COMPAT.md`](CLOCTECK-HTTP-COMPAT.md) §3.1）；真机无参返回 `webui_apps:["CyberAquarium","weather"], live_apps:[]`，`?id=CyberAquarium` 与 `?id=weather` 均 `allow_webui:true`，内嵌控制台 HTML 含 `webui_apps`/`live_apps`/`data-admin` |
 
 ### 3.2 本固件扩展
 
@@ -55,7 +57,7 @@
 | `POST /api/wifi/forget` | 清 NVS `"hc_wifi"` 凭据、回 SoftAP 配网态 |
 | `POST /api/wifi/smartconfig` / `POST /api/wifi/ap` | SmartConfig 嗅探开关、STA 连上后 SoftAP 常开开关（默认 30 s 后关） |
 
-状态机：`UNPROVISIONED → PROVISIONING → CONNECTED`，断线 `OFFLINE_RETRY`（3→5→10→15 s 退避，连续 6 次失败自动回退 SoftAP），用户主动重配 `REPROVISION`；mDNS `holocubic-XXXX.local`；手机控制台扫描选网向导；屏幕在配网态显示热点名+二维码+`192.168.4.1`，连上后显示新 IP+二维码 12 s 再回图标轮播（`LV_USE_QRCODE=1`）。LAN 侧会改变 Wi-Fi 模式的操作（重配/忘记/开 SoftAP/SmartConfig 启停）统一通过 400 ms 延迟动作队列交由 `hc_hal_wifi_tick()` 执行，保证 HTTP 响应先落地；HTTP 大缓冲、扫描记录、mDNS 均允许 PSRAM，LCD 双缓冲 24 行，`CONFIG_SPIRAM_MALLOC_RESERVE_INTERNAL=98304` 为 Wi-Fi beacon DMA 保留内部 RAM。
+状态机：`UNPROVISIONED → PROVISIONING → CONNECTED`，断线 `OFFLINE_RETRY`（3→5→10→15 s 退避，连续 6 次失败自动回退 SoftAP 并进入新增的 `HC_WIFI_STATE_REPROVISION`），成功 / `forget` / `provision_start` / `provision_stop` / `ap` 配置等清除重配标志；`REPROVISION` 仅代表连续失败后真正需要用户重新配网，`OFFLINE_RETRY` / `ap_persist` / SmartConfig 不伪造成配网态；mDNS `holocubic-XXXX.local`；手机控制台扫描选网向导。屏幕在 `UNPROVISIONED`/`PROVISIONING`/`REPROVISION`（及 `OFFLINE_RETRY` 且 SoftAP 已开）显示热点名+二维码+`192.168.4.1`，仅配网成功瞬间展示一次新 IP+二维码 12 s 后回图标轮播（已连网含 AP 常开、App 退出均不再重弹，`LV_USE_QRCODE=1`）。LAN 侧会改变 Wi-Fi 模式的操作（重配/忘记/开 SoftAP/SmartConfig 启停）统一通过 400 ms 延迟动作队列交由 `hc_hal_wifi_tick()` 执行，保证 HTTP 响应先落地；HTTP 大缓冲、扫描记录、mDNS 均允许 PSRAM，LCD 双缓冲 24 行，`CONFIG_SPIRAM_MALLOC_RESERVE_INTERNAL=98304` 为 Wi-Fi beacon DMA 保留内部 RAM。
 
 差异：单文件上传上限 8 MB（ClocTeck 64 MB TF 卡）；无鉴权（仅局域网/SoftAP 可达）。
 
@@ -97,7 +99,7 @@
 | `weather` | `/weather/`（`main.lua` + `admin.html`，3 条路由） | ✅ 真实 HTTP（Open-Meteo 默认 + 自定义接口），`allow_webui=true` |
 | `MatrixRain` `ConwayLife` `2048` `clock` `hello` | 无 | ✅ 控制台不显示「管理」按钮 |
 
-App 列表操作列固定三列「**启动 | 退出 | 管理**」，管理在第三列；无 WebUI 的 App 第三列留空；仅 `allow_webui=true` 且已注册 Lua 路由时按钮可点，直达 `/<app-id>/`。
+App 列表操作列固定三列「**启动 | 退出 | 管理**」，管理在第三列；无 WebUI 的 App 第三列留空。控制台依据 `/api/apps` 的 `allow_webui` 与 `/api/webui` 的 `webui_apps`/`live_apps`/`?id=` 判定：App 声明 `allow_webui` 或已有 Lua 路由时「管理」按钮可点（不再因未运行而全灰置灰），未运行时自动 `POST /api/launch` 并轮询 `?id=` 的 `live` 后直达 `/<app-id>/`（无 `/admin`）；当前 `CyberAquarium`、`weather` 有 WebUI 路由。
 
 ## 6.5 iOS 式分层与 Open API 超集（2026-12-28 落地）
 
@@ -112,6 +114,18 @@ App 列表操作列固定三列「**启动 | 退出 | 管理**」，管理在第
 
 ## 7. 变更记录（最新在前）
 
+- **2026-12-28 · 真机验收结论（LAN `192.168.1.10`）**：
+  1. 编译与烧录：限并发 `CMAKE_BUILD_PARALLEL_LEVEL=4 idf.py -B build build` exit 0，app `0x23e9b0`（2353584 B 烧录镜像，44% 分区空闲）；关键 warning 为既存 `-Wformat-truncation`/`-Wtype-limits`/deprecated `sntp_*`。CH343P 节流烧录 `slow_flash.py 128 0.012 0.3` 成功，183.6 s，`Hash of data verified`。真机 LAN 为 `192.168.1.10`（非 `192.168.1.16`）。
+  2. **输入默认值与 `POST /api/input?reset=1` 注意事项**：首次启动因 NVS `hc_input` 旧角度键覆盖新默认，串口日志为 `fwd/back/left/right=20/20/20/20 deg, exit=10, home=20/guard=10 deg, home_long=2500ms, flip=true, tap=0.25x2`；随后 `POST /api/input?reset=1` 擦除旧角度键并恢复固件默认（保留 `flip` 校准键），`GET /api/input` 复验 `profile=home, fwd=25, back=35, left=30, right=30, exit=14, enter=25, home=40, guard=15, flip=true, home_long_ms=2500, tap_g=0.25, tap_count=2`，`last_error:""`。无 HTTP 重启接口，未做硬件 RESET 复验串口启动行，需人工按 RESET 确认。
+  3. WebUI 契约验收通过：`/api/webui` 返回 `webui_apps:["CyberAquarium","weather"], live_apps:[]`；`?id=CyberAquarium` 与 `?id=weather` 均 `allow_webui:true`；内嵌控制台 HTML 含 `webui_apps`/`live_apps`/`data-admin`。
+  4. 屏幕验收通过：`/api/screenshot` 垂直翻转校正后为 `2048` 图标网格，`foreground=2048`，未停留在配网二维码界面。
+  5. 既存非本轮异常（如实记录，不归因于本轮改动）：`sdmmc_card_init failed (0x107)`、`rescan: 8 apps, 1 errors`、`font load failed`。本机 Mac Wi-Fi 全程未切换；未用 Python 模拟器；无遗留 QEMU 进程。
+- **2026-12-28 · 配网回归修复、输入默认值固化、App「管理」按钮与官网文档阅读页（固件已实现，真机验收通过，见上条）**：
+  1. `firmware/main/hc_launcher.c` 修复配网回归：App 退出后不再永久停在连网二维码界面；仅未配网 / 配网中 / `REPROVISION`（及断线回退 SoftAP）显示 `SETUP WIFI`，配网成功一次性 12 s IP+二维码提示后回图标轮播；`need_setup` 纳入 `REPROVISION`，QEMU 下隔离虚拟 Wi-Fi 状态。
+  2. `firmware/components/hc_hal` 新增 `HC_WIFI_STATE_REPROVISION`（连续 6 次失败自动回退 SoftAP 时置位，连接成功 / `forget` / `provision_start` 等清除）；保留 3→5→10→15 s 退避、400 ms 延迟动作队列与 forget `was_connected`。
+  3. `firmware/main/hc_event.c` + `hc_hal` 输入段把真机调优参数固化为 `hc_hal.h` 的 `HC_INPUT_*_DEFAULT_*` 单一真源（`profile=home`、25/35/30/30/14/40/15°、`home_long_ms=2500`、`tap_g=0.25`、`tap_count=2`、`flip=true`），NVS `"hc_input"` 已存值仍优先覆盖。
+  4. `firmware/components/hc_http/src/hc_http.c` + `web/index.html` + `tools/gen_http_web.py` 重新生成 `src/hc_http_web_html.h`：修复 App 列表「管理」按钮全灰；`/api/webui` 向后兼容扩展 `webui_apps`/`live_apps` 与 `?id=<app>` 查询（`live/allow_webui/url/routes`）；管理按钮可点时自动启动并直达 `/<app-id>/`，无 WebUI 路由的 App 第三列留空。
+  5. `website/build_docs.py` 静态生成器把主线 `docs/*.md` 渲染为 Apple 官网风格阅读页 `website/docs/*.html`（侧栏/目录/代码卡片/表格，无外部 CDN）；官网所有文档入口改 `.html` 并同步 2026-12-28 iOS 式分层架构状态。已发布公开仓库 `zed2015/holocubic-os` 提交 `d28a579`，`holocubic.zcwxt.com` 复核 200。详见 [`CLOCTECK-HTTP-COMPAT.md`](CLOCTECK-HTTP-COMPAT.md) §3.1、[`BRINGUP.md`](BRINGUP.md) §1。
 - **2026-12-28 · iOS 式分层架构与 Open API 超集（QEMU 双模式实测通过）**：新增 `hc_board`/`hc_display`/`hc_layout` 三个组件，引入 MIT 许可的 Amoeba（Cassowary）约束求解器与 `hc`/`layout` Lua 超集 API、`/api/traits`；`hc_hal` 的 display flush 与截图统一经显示抽象层。QEMU 实测发现并修复 3 处缺陷：Amoeba `am_addconstant` 在关系之后为右手项（`hc_layout_eq` 多取负号）、`hc_layout_anchor_terms` 对 `safe`/`env` 目标漏构造 LHS 且未传表达式 offset、`hc_board.h` 未包含 `sdkconfig.h` 致 Kconfig 选项编译期不可见；另修正 `Kconfig` 的 `HC_DISPLAY_SCALE_DEMO` 依赖并给 QEMU 非直通路径加整帧聚合（虚拟 RGB 驱动不支持逐行 draw_bitmap）。240×240 直通与 320×240 letterbox 缩放两档均验证 `/api/traits`、`AdaptiveLayout` 求解与实拍画面；真机固件编译通过（`0x23da90`，44% 余量），详见 [`ARCHITECTURE.md`](ARCHITECTURE.md)、[`QEMU-VERIFY.md`](QEMU-VERIFY.md)。
 - **2026-12-28 · 官网新增 Apple 式分层配网流程**：`website/` 新增 `#setup` 完整叙事章节（概览四步条 `#setup` → 设备/手机双屏交互分步 `#setup-steps` → 关键能力三栏 `#setup-highlights` → `<details>` 渐进披露技术细节与 API `#setup-details`），全局导航与移动菜单加「配网」入口，开发者安装步骤与页脚链接指向配网指南；新增真机棱镜视角实拍 `assets/setup-wifi.png`；桌面 1440px 与移动 500px 视口及步骤切换交互截图验证通过，并发布至公开仓库 `zed2015/holocubic-os`。
 - **2026-12-27 · 新设备 Wi-Fi 配网闭环全量落地并真机验收通过**：HAL/HTTP/手机控制台/屏幕二维码 P0+P1+P2 全部实装并烧录（固件 `0x22d875`）：扫描选网、异步连接与轮询、错误密码回退 SoftAP、忘记网络、SmartConfig、AP 常开开关、mDNS、屏幕 `SETUP WIFI` 二维码与连接 IP 提示；验收 9/9 通过，核心 HTTP 接口全部 200，详见 [`WIFI-PROVISIONING-PLAN.md`](WIFI-PROVISIONING-PLAN.md) 第 8 节。期间修复内部 RAM/mDNS 崩溃、SoftAP beacon DMA 失败、LAN 配网 HTTP socket 被重置、SmartConfig 停启与 forget 延迟判断等问题。
@@ -138,4 +152,5 @@ App 列表操作列固定三列「**启动 | 退出 | 管理**」，管理在第
   2. `#setup-steps` 分步交互：左侧 `role="tablist"` 四步选择器（支持键盘方向键 / Home / End），右侧设备屏（真机 `assets/setup-wifi.png` 与前 3 步对应、第 4 步连接完成示意）+ iOS 风格手机界面（Wi-Fi 列表、扫描选网、异步进度、成功 IP 与一键打开控制台）；
   3. `#setup-highlights` 关键能力三栏：屏幕即入口（QR）、异步不卡顿（0.05 s）、失败会自救（6×）；
   4. `#setup-details` 渐进披露：状态机与失败恢复、手机向导 / SmartConfig / mDNS、重新配网与 AP 常开、HTTP 接口一览（原生 `<details>` 手风琴，链接 `docs/WIFI-PROVISIONING-PLAN.md`）。
-- **发布**：公开仓库 `zed2015/holocubic-os` 的 main/root，根目录含 `CNAME=holocubic.zcwxt.com`、`.nojekyll` 及 `docs/*.md` 镜像；主线私仓 `zed2015/holocubic-os-fw` 保留同源 `website/`。
+- **文档阅读层（2026-12-28）**：新增 `website/build_docs.py` 静态生成器，将主线 `docs/*.md` 渲染为 Apple 官网风格阅读页 `website/docs/*.html`（侧栏、目录、代码卡片、表格，无外部 CDN，入口 `website/docs/index.html`）；官网所有文档入口改 `.html`，并同步 2026-12-28 iOS 式分层架构与 `clocteck-superset-1` 状态。
+- **发布**：公开仓库 `zed2015/holocubic-os` 的 main/root，根目录含 `CNAME=holocubic.zcwxt.com`、`.nojekyll` 及 `docs/*.md` 镜像；主线私仓 `zed2015/holocubic-os-fw` 保留同源 `website/`。本轮文档阅读页发布提交 `d28a579`，`holocubic.zcwxt.com` 复核 200。
