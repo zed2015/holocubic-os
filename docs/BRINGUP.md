@@ -136,7 +136,9 @@ python -m esptool --chip esp32s3 -b 460800 --before default_reset --after hard_r
 5. `hc_hal` Wi-Fi：首次为 SoftAP `HoloCubic-XXXX`（`192.168.4.1`），已配 STA 则打印 STA IP
 6. `hc_http`：`admin HTTP server listening on :80`；`hc_appmgr`：扫描 `/sd/apps` 结果
 
-**首板上电连网**：连 Wi-Fi `HoloCubic-XXXX`（开放、无密码）→ `$BOARD=http://192.168.4.1`。在控制台「系统」页填路由器 SSID/密码（或 `POST /api/wifi`，JSON `{"ssid":"...","pass":"..."}`）→ 板子以 APSTA 连上家里路由器并记住凭据（NVS `"hc_wifi"`）→ **电脑切回原 Wi-Fi**，改用串口/网页显示的板子局域网 IP 访问。这样电脑上网与板子调试互不冲突；若只想命令行配网：`curl -X POST -d '{"ssid":"xxx","pass":"yyy"}' http://192.168.4.1/api/wifi`。
+**首板上电连网（手机向导，参考 ClocTeck 闭环）**：无 NVS 凭据时屏幕自动显示 **SETUP WIFI** 配网卡片（热点名 `HoloCubic-XXXX`、地址 `192.168.4.1`、二维码）。手机扫码或连热点后打开 `http://192.168.4.1/`，在「系统」页点**扫描网络** → 点选家庭 SSID → 输密码 → 异步连接（轮询进度）→ 成功后屏幕显示 **CONNECTED** + 新 IP + 二维码（12 s 后回图标轮播），手机切回原 Wi-Fi 扫码/点「打开控制台」即可进入 `http://<设备IP>/`；亦可访问 `http://holocubic-XXXX.local`。凭据存 NVS `"hc_wifi"`，默认 STA 连上 30 s 后关闭 SoftAP（控制台可开「AP 常开」）；输错密码或路由器断电退避 6 次后自动回退 SoftAP，不会卡在离线态。
+
+**控制台自助重配**：「重新配网」进入 APSTA 配网态（保留原凭据），「忘记网络」清凭据回 `UNPROVISIONED` 配网态；也支持 SmartConfig（EspTouch）。命令行等价接口：`GET /api/wifi/scan`、`POST /api/wifi`（JSON `{"ssid":"...","pass":"...","async":1}`）、`POST /api/wifi/provision`、`POST /api/wifi/forget`、`POST /api/wifi/smartconfig`、`POST /api/wifi/ap`；详见 [`WIFI-PROVISIONING-PLAN.md`](WIFI-PROVISIONING-PLAN.md)。
 
 **显示方向若不对**：无需重烧，直接调 `GET /api/panel?madctl=0x88&yoff=80&inv=1`（棱镜版官方值；
 红蓝反色可试 `madctl=0x80` 或 `0x00`，上下镜像试 `0xC8`，全反色试 `inv=0`）。
@@ -208,11 +210,13 @@ curl -s -X POST "$BOARD/api/stop"
 | `lv_img_set_src` 图片不显示 | PNG 未启用或 `S:` 盘符未映射 | `lv_conf.h` 的 `LV_USE_PNG`、`LV_FS_STDIO_*` |
 | `lv_font_load` 返回 nil | `.bin` 非 LVGL 字体格式 | `LV_USE_FONT_COMPRESSED`、官方 App 的 `font/` |
 | 内存不足 / 上传失败 | 单文件 >8 MB 或 PSRAM 未启用 | `HC_HTTP_UPLOAD_MAX`、`sdkconfig.defaults` 八线 PSRAM |
+| `mDNS ready` 后 `LoadProhibited (sys_sem_signal)` | STA 连上后内部 RAM 耗尽，lwIP 信号量分配失败 | 确认 `CONFIG_MDNS_TASK_CREATE_FROM_SPIRAM=y`、`CONFIG_MDNS_MEMORY_ALLOC_SPIRAM=y`；`HC_HTTP_MALLOC` 与扫描记录不强求 `MALLOC_CAP_INTERNAL` |
+| `POST /api/wifi/provision` 后 `wifi:alloc eb len=752 fail` 崩溃 | APSTA SoftAP beacon 所需内部 DMA RAM 不足（`ieee80211_hostap_attach`） | `HC_SCREEN_BUF_LINES=24`（LCD 双缓冲 23 KB）、`CONFIG_SPIRAM_MALLOC_RESERVE_INTERNAL=98304`（96 KB DMA 池） |
 
 ## 9. 仍待实装的 P1/P2 清单
 
 - `hc_hal`：I2S 音频（ES8311/ES7210）与电池 ADC（GPIO6）；
-- `hc_lua`：`sjson.decode` 真实 JSON、`http`/`httpd`/`websocket`/`mqtt`/`wifi`/`i2s` 模块实装、`lv_anim_*` 真实动画绑定、`lv_obj_add_event_cb`；
-- `hc_appmgr`：内置 Launcher App；
-- `hc_http`：`GET/POST /api/wifi` 在线 STA 配网（写 NVS `"hc_wifi"`，无需重启）；
-- `hc_dynapp`：`.so` 动态加载与 Host ABI v1（P2）。
+- `hc_lua`：I2S 硬件实装、`viper.compile_c`（Xtensa 运行时编译，当前显式不可用）、`websocket` 的 `wss://` TLS；
+- 多板 profile / 逻辑 320×240 缩放层（见 `MULTI-BOARD-R16N8.md`）；
+- DevTools `/devtools/api/*` 官方 16 条路由、应用中心（Cubic Store）与 OTA 协议；
+- `hc_dynapp`：`.so` 动态加载与 Host ABI v1（P2，ABI 表已就绪）。

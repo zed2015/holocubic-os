@@ -32,23 +32,59 @@
   }
 
   /* 控制台位于设备局域网，公网站点通过输入设备 IP 跳转 */
-  var openConsole = document.getElementById('open-console');
-  if (openConsole) {
-    openConsole.addEventListener('click', function (e) {
-      e.preventDefault();
-      var host = window.prompt(
-        '输入设备 IP 以打开控制台\n（STA：192.168.1.16；SoftAP：192.168.4.1）',
-        '192.168.1.16'
-      );
-      if (!host) return;
-      host = host.trim();
-      if (!/^[A-Za-z0-9.-]+(?::\d+)?$/.test(host)) {
-        window.alert('设备地址格式不正确');
-        return;
-      }
-      window.location.href = 'http://' + host + '/';
-    });
+  function openDeviceConsole(e) {
+    if (e) e.preventDefault();
+    var host = window.prompt(
+      '输入设备 IP 以打开控制台\n（STA：192.168.1.16；SoftAP：192.168.4.1）',
+      '192.168.1.16'
+    );
+    if (!host) return;
+    host = host.trim();
+    if (!/^[A-Za-z0-9.-]+(?::\d+)?$/.test(host)) {
+      window.alert('设备地址格式不正确');
+      return;
+    }
+    window.location.href = 'http://' + host + '/';
   }
+  var openConsole = document.getElementById('open-console');
+  if (openConsole) openConsole.addEventListener('click', openDeviceConsole);
+  document.querySelectorAll('.js-open-console').forEach(function (el) {
+    el.addEventListener('click', openDeviceConsole);
+    el.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') openDeviceConsole(e);
+    });
+  });
+
+  /* 配网分步指南：tablist 切换设备/手机双侧演示画面 */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.setup-tab'));
+  var scenes = Array.prototype.slice.call(document.querySelectorAll('.setup-scene'));
+  var panel = document.getElementById('setup-panel');
+  function selectSetup(index, focus) {
+    tabs.forEach(function (tab, i) {
+      var active = i === index;
+      tab.classList.toggle('is-active', active);
+      tab.setAttribute('aria-selected', String(active));
+      tab.tabIndex = active ? 0 : -1;
+    });
+    scenes.forEach(function (scene, i) {
+      var active = i === index;
+      scene.hidden = !active;
+      scene.classList.toggle('is-active', active);
+    });
+    if (panel && tabs[index]) panel.setAttribute('aria-labelledby', tabs[index].id);
+    if (focus && tabs[index]) tabs[index].focus();
+  }
+  tabs.forEach(function (tab, i) {
+    tab.addEventListener('click', function () { selectSetup(i, false); });
+    tab.addEventListener('keydown', function (e) {
+      var next = -1;
+      if (e.key === 'ArrowDown' || e.key === 'ArrowRight') next = (i + 1) % tabs.length;
+      else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') next = (i - 1 + tabs.length) % tabs.length;
+      else if (e.key === 'Home') next = 0;
+      else if (e.key === 'End') next = tabs.length - 1;
+      if (next >= 0) { e.preventDefault(); selectSetup(next, true); }
+    });
+  });
 
   if (!reduce && 'IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (entries) {
@@ -60,6 +96,11 @@
       });
     }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
     document.querySelectorAll('.reveal').forEach(function (el) { io.observe(el); });
+    /* 直接带锚点进入（如 #setup-steps）时，先点亮目标章节，避免首屏留白 */
+    if (window.location.hash) {
+      var target = document.getElementById(window.location.hash.slice(1));
+      if (target) target.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('in'); });
+    }
   } else {
     document.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('in'); });
   }

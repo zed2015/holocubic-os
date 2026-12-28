@@ -20,6 +20,8 @@ clocteck-compat/
 
 ## `website/` — 产品网站
 
+**线上发布**：https://github.com/zed2015/holocubic-os（GitHub Pages，自定义域 `holocubic.zcwxt.com`，见该仓库 `CNAME`）；发布目录 = 本目录内容 + `docs/*.md` 镜像 + `CNAME` + `.nojekyll`。
+
 纯静态展示站，无外部依赖；`index.html` + `styles.css` + `app.js` + `assets/`（真机 240×240 屏幕实拍）。**所有 `assets/` 截图均按棱镜观察方向做过垂直翻转补偿**（`/api/screenshot` 原始帧缓冲上下颠倒，重抓请用 `tools/capture_prism_shots.py`，勿直接转存 BMP565）。信息架构参考 ClocTeck 官网（产品 Hero → 显示 → 交互 → 应用 → 开发者 → 规格），视觉遵循 Apple 官网规范（系统字体、大留白、深浅分段、毛玻璃导航、滚动淡入、响应式），本机构建/预览直接打开 `website/index.html` 即可。
 
 ## `docs/` — 文档体系
@@ -37,6 +39,7 @@ clocteck-compat/
 | `APP-PACKAGE.md` | `app.info` 包结构与生命周期 |
 | `ARCHITECTURE.md` | 系统 / 代码 / 交互架构与固件映射 |
 | `MULTI-BOARD-R16N8.md` | 多板 profile 与逻辑 320×240 缩放兼容层方案 |
+| `WIFI-PROVISIONING-PLAN.md` | 新设备 Wi-Fi 配网闭环方案（对照 ClocTeck 官方指南，P0/P1/P2 分期，待确认） |
 | `QEMU-VERIFY.md` | QEMU 硬件级模拟完整命令、适配表与抓屏方法 |
 | `ROADMAP.md` | 阶段路线与验收标准 |
 | `COMPATIBILITY.md`、`REFERENCE-AUDIT.md`、`COMPLIANCE.md` | 官方 App 兼容矩阵、参考库审计、许可合规 |

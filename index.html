@@ -19,9 +19,10 @@
       <span class="brand-name">HoloCubic OS</span>
     </a>
     <nav class="nav-links" aria-label="主导航">
-      <a href="#overview">概览</a>
+      <a href="#top">概览</a>
       <a href="#display">显示</a>
       <a href="#controls">交互</a>
+      <a href="#setup">配网</a>
       <a href="#apps">应用</a>
       <a href="#developers">开发者</a>
       <a href="#specs">规格</a>
@@ -32,9 +33,10 @@
     </button>
   </div>
   <div class="mobile-menu" id="mobile-menu" hidden>
-    <a href="#overview">概览</a>
+    <a href="#top">概览</a>
     <a href="#display">显示</a>
     <a href="#controls">交互</a>
+    <a href="#setup">配网</a>
     <a href="#apps">应用</a>
     <a href="#developers">开发者</a>
     <a href="#specs">规格</a>
@@ -189,6 +191,215 @@
   </div>
 </section>
 
+<!-- ================= SETUP · 配网流程 ================= -->
+<section class="section dark setup-intro" id="setup">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="kicker">开始使用 · Setup</p>
+      <h2>开箱即连，<br>四步点亮空中桌面。</h2>
+      <p class="lede">没有物理按键，也不用接串口。首次上电，设备自动开启配网热点，把热点名、二维码与访问地址直接显示在棱镜屏上；接下来只用一部手机就能完成全部设置。</p>
+      <div class="cta-row">
+        <a class="btn btn-blue" href="#setup-steps">查看分步指南 <span aria-hidden="true">›</span></a>
+        <a class="btn btn-ghost" href="docs/WIFI-PROVISIONING-PLAN.md">阅读技术文档 <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+
+    <div class="setup-overview reveal">
+      <div><span>01</span><strong>上电发现</strong><p>无 STA 凭据自动开 SoftAP<br><code>HoloCubic-XXXX</code></p></div>
+      <div><span>02</span><strong>连入热点</strong><p>手机加入开放热点<br>打开 <code>192.168.4.1</code></p></div>
+      <div><span>03</span><strong>扫描选网</strong><p>点选家庭 Wi-Fi 并输密码<br>异步连接，页面不卡顿</p></div>
+      <div><span>04</span><strong>确认地址</strong><p>屏幕显示新 IP 与二维码<br>一键进入手机控制台</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="section light setup-walkthrough" id="setup-steps">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="kicker">分步上手</p>
+      <h2>每一步，<br>屏幕都告诉你该做什么。</h2>
+      <p class="lede">点选步骤，查看设备与手机两侧对应的实际界面。从开箱到打开控制台，全程不需要拆机、按键或命令行。</p>
+    </div>
+
+    <div class="setup-lab reveal">
+      <div class="setup-rail" role="tablist" aria-label="配网步骤" aria-orientation="vertical">
+        <button class="setup-tab is-active" role="tab" id="setup-tab-1" aria-selected="true" aria-controls="setup-panel" data-scene="1">
+          <span class="setup-tab-num">01</span>
+          <span><strong>设备先开口</strong><small>上电即显示热点名、二维码与 192.168.4.1</small></span>
+        </button>
+        <button class="setup-tab" role="tab" id="setup-tab-2" aria-selected="false" aria-controls="setup-panel" tabindex="-1" data-scene="2">
+          <span class="setup-tab-num">02</span>
+          <span><strong>连入配网热点</strong><small>手机 Wi-Fi 选择 HoloCubic-XXXX，开放网络免密</small></span>
+        </button>
+        <button class="setup-tab" role="tab" id="setup-tab-3" aria-selected="false" aria-controls="setup-panel" tabindex="-1" data-scene="3">
+          <span class="setup-tab-num">03</span>
+          <span><strong>扫描并连接家庭网络</strong><small>控制台列出附近 AP，选网输密码即刻提交</small></span>
+        </button>
+        <button class="setup-tab" role="tab" id="setup-tab-4" aria-selected="false" aria-controls="setup-panel" tabindex="-1" data-scene="4">
+          <span class="setup-tab-num">04</span>
+          <span><strong>拿到新地址</strong><small>屏幕提示新 IP，扫码或一键打开控制台</small></span>
+        </button>
+      </div>
+
+      <div class="setup-panel" id="setup-panel" role="tabpanel" aria-labelledby="setup-tab-1" tabindex="0">
+        <!-- Scene 1 -->
+        <div class="setup-scene is-active" data-scene="1">
+          <div class="setup-device">
+            <span class="ui-tag">设备屏幕 · 真机实拍</span>
+            <div class="device-frame"><img src="assets/setup-wifi.png" alt="真机配网卡片：SETUP WIFI、HoloCubic-D7EC、二维码与 192.168.4.1"></div>
+            <span class="ui-note">棱镜视角校正 · 240 × 240</span>
+          </div>
+          <div class="setup-arrow" aria-hidden="true">→</div>
+          <div class="ui-phone">
+            <div class="ui-status"><span>9:41</span><span>▮▮▮ ▰</span></div>
+            <div class="ui-nav">‹ 无线局域网</div>
+            <div class="ui-section-title">选取网络</div>
+            <div class="ui-row on"><span><i class="ui-check">✓</i>HoloCubic-D7EC<small>开放网络 · 设备配网热点</small></span><b>▮▮▮</b></div>
+            <div class="ui-row"><span>waiting<small>家庭路由器</small></span><b>▮▮▮</b></div>
+            <div class="ui-hint">无需输入热点密码，连上后浏览器会自动弹出配网向导；未弹出时访问 <code>192.168.4.1</code>。</div>
+          </div>
+        </div>
+
+        <!-- Scene 2 -->
+        <div class="setup-scene" data-scene="2" hidden>
+          <div class="setup-device">
+            <span class="ui-tag">设备屏幕 · 真机实拍</span>
+            <div class="device-frame"><img src="assets/setup-wifi.png" alt="设备保持配网引导画面，等待手机提交网络凭据"></div>
+            <span class="ui-note">APSTA 配网态保持在线</span>
+          </div>
+          <div class="setup-arrow" aria-hidden="true">→</div>
+          <div class="ui-phone">
+            <div class="ui-status"><span>9:41</span><span>▮▮▮ ▰</span></div>
+            <div class="ui-url">🔒 192.168.4.1</div>
+            <div class="ui-card-title">Wi-Fi 配网向导</div>
+            <div class="ui-row on"><span>waiting<small>信道 6 · 信号良好</small></span><b>▮▮▮</b></div>
+            <div class="ui-row"><span>Guest_5G<small>信道 44</small></span><b>▮▮</b></div>
+            <div class="ui-field">Wi-Fi 密码 <span>••••••••••</span></div>
+            <div class="ui-action">连接</div>
+          </div>
+        </div>
+
+        <!-- Scene 3 -->
+        <div class="setup-scene" data-scene="3" hidden>
+          <div class="setup-device">
+            <span class="ui-tag">设备屏幕 · 真机实拍</span>
+            <div class="device-frame"><img src="assets/setup-wifi.png" alt="设备保持在配网卡片，后台执行 Wi-Fi 连接"></div>
+            <span class="ui-note">仅认目标 SSID 的获取 IP 事件</span>
+          </div>
+          <div class="setup-arrow" aria-hidden="true">→</div>
+          <div class="ui-phone">
+            <div class="ui-status"><span>9:41</span><span>▮▮▮ ▰</span></div>
+            <div class="ui-url">🔒 192.168.4.1</div>
+            <div class="ui-progress" aria-hidden="true"></div>
+            <div class="ui-card-title">正在连接 waiting…</div>
+            <div class="ui-pill">PROVISIONING</div>
+            <div class="ui-hint">请求以 0.05 s 异步返回，连接改由设备主循环执行；切换 Wi-Fi 模式不会中断当前页面。</div>
+          </div>
+        </div>
+
+        <!-- Scene 4 -->
+        <div class="setup-scene" data-scene="4" hidden>
+          <div class="setup-device">
+            <span class="ui-tag">设备屏幕 · 流程示意</span>
+            <div class="device-frame device-connected">
+              <strong>CONNECTED</strong>
+              <div class="ui-qr" aria-hidden="true"></div>
+              <span class="dev-ip">192.168.1.16</span>
+              <small>holocubic-d7ec.local</small>
+            </div>
+            <span class="ui-note">新 IP + 二维码显示 12 秒</span>
+          </div>
+          <div class="setup-arrow" aria-hidden="true">→</div>
+          <div class="ui-phone">
+            <div class="ui-status"><span>9:41</span><span>▮▮▮ ▰</span></div>
+            <div class="ui-url">🔒 192.168.4.1</div>
+            <div class="ui-success">✓</div>
+            <div class="ui-card-title">已连接到 waiting</div>
+            <div class="ui-kv"><span>设备 IP</span><strong>192.168.1.16</strong></div>
+            <div class="ui-kv"><span>本地域名</span><strong>holocubic-d7ec.local</strong></div>
+            <div class="ui-action js-open-console" role="button" tabindex="0">打开控制台</div>
+            <div class="ui-hint">手机切回同一个家庭 Wi-Fi 后即可访问控制台、安装与启动应用。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="setup-caption reveal">设备画面中前 3 步为真机实拍（按棱镜观察方向垂直翻转校正），第 4 步为连接完成状态示意；手机界面为操作流程示意。</p>
+  </div>
+</section>
+
+<section class="section dark setup-highlights" id="setup-highlights">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="kicker">细节之处</p>
+      <h2>把复杂留给它，<br>把简单留给你。</h2>
+    </div>
+    <div class="feature-trio reveal">
+      <article class="feature">
+        <div class="big-num compact">QR</div>
+        <h3>屏幕即入口</h3>
+        <p>无凭据状态下自动显示热点名 <code>HoloCubic-XXXX</code>、访问地址与二维码。没有按键，设备也能主动告诉你下一步。</p>
+      </article>
+      <article class="feature">
+        <div class="big-num compact">0.05s</div>
+        <h3>异步不卡顿</h3>
+        <p>配网请求立即返回，真正断开旧 STA、切换 Wi-Fi 模式的操作由主循环延迟执行，HTTP 响应先落地，手机页面不再超时。</p>
+      </article>
+      <article class="feature">
+        <div class="big-num compact">6×</div>
+        <h3>失败会自救</h3>
+        <p>连不上时按 3 → 5 → 10 → 15 秒退避重连；连续 6 次失败自动重开 SoftAP 回到配网态，不必清 NVS 或重烧固件。</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section light-soft setup-details" id="setup-details">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="kicker">技术细节 · Details</p>
+      <h2>想了解背后的机制？</h2>
+      <p class="lede">从状态机到接口契约，配网闭环的每一层都可查、可调、可复用。</p>
+    </div>
+
+    <div class="setup-disclosures reveal">
+      <details open>
+        <summary><span>状态机与失败恢复</span><i aria-hidden="true"></i></summary>
+        <div class="disclosure-body">
+          <div class="state-flow"><span>UNPROVISIONED</span><b>→</b><span>PROVISIONING</span><b>→</b><span>CONNECTED</span></div>
+          <p>断线进入 <code>OFFLINE_RETRY</code> 并按 3→5→10→15 s 退避，连续 6 次失败自动回退 SoftAP；用户主动重配或忘记网络进入 <code>REPROVISION</code>。连接过程中只认目标 SSID 的 <code>got_ip</code> 事件，避免 STA 驱动自动连回旧 AP 造成误判。凭据保存在 NVS <code>"hc_wifi"</code>，重启保留。</p>
+        </div>
+      </details>
+      <details>
+        <summary><span>手机向导、SmartConfig 与 mDNS</span><i aria-hidden="true"></i></summary>
+        <div class="disclosure-body">
+          <p>手机控制台提供扫描选网、密码显隐、连接进度、成功后一键打开控制台；也支持 SmartConfig（ESPTouch / AirKiss）免手输密码配网。STA 连上后广播 mDNS <code>holocubic-XXXX.local</code>，路由器给新 IP 时仍可稳定发现设备。</p>
+        </div>
+      </details>
+      <details>
+        <summary><span>重新配网与 AP 常开</span><i aria-hidden="true"></i></summary>
+        <div class="disclosure-body">
+          <p>换路由器或改密后，在控制台点「重新配网」开启 SoftAP，或点「忘记网络」清除 NVS 凭据并回到 <code>UNPROVISIONED</code>。默认 STA 连上 30 s 后关闭 SoftAP，也可打开「AP 常开」保持 APSTA 共存。</p>
+        </div>
+      </details>
+      <details>
+        <summary><span>HTTP 接口一览</span><i aria-hidden="true"></i></summary>
+        <div class="disclosure-body">
+          <div class="setup-api">
+            <div><code>GET /api/wifi</code><span>查询模式、状态、IP、配网与重连信息</span></div>
+            <div><code>GET /api/wifi/scan</code><span>返回附近 AP 列表（SSID / RSSI / auth / channel）</span></div>
+            <div><code>POST /api/wifi</code><span>保存凭据并连接，支持 <code>async=1</code> 异步返回</span></div>
+            <div><code>POST /api/wifi/provision</code><span>显式进入或退出配网态</span></div>
+            <div><code>POST /api/wifi/forget</code><span>清除凭据并回到 SoftAP</span></div>
+            <div><code>POST /api/wifi/smartconfig</code><span>开启或关闭 ESPTouch / AirKiss</span></div>
+            <div><code>POST /api/wifi/ap</code><span>切换 STA 成功后 SoftAP 常开策略</span></div>
+          </div>
+          <p class="disclosure-foot">完整实现与真机验收记录见 <a href="docs/WIFI-PROVISIONING-PLAN.md">配网闭环方案与验收表 ↗</a>。</p>
+        </div>
+      </details>
+    </div>
+  </div>
+</section>
+
 <!-- ================= APPS ================= -->
 <section class="section light" id="apps">
   <div class="wrap">
@@ -267,7 +478,7 @@ httpd.dynamic(<span class="s">"POST"</span>, base .. <span class="s">"/config"</
     </div>
 
     <div class="install-steps reveal">
-      <div><span>01</span><h3>连入同一局域网</h3><p>首次上电自动开 SoftAP，手机连上后在控制台配 STA；板子拿到局域网 IP。</p></div>
+      <div><span>01</span><h3>连入同一局域网</h3><p>首次上电自动开 SoftAP，手机连上后在控制台配 STA；板子拿到局域网 IP。详见 <a href="#setup">配网分步指南</a>。</p></div>
       <div><span>02</span><h3>上传应用目录</h3><p>用 ClocTeck 原生 <code>PUT /api/system/fs/upload</code> 写入 <code>/sd/apps/&lt;id&gt;/</code>。</p></div>
       <div><span>03</span><h3>一键启动与调试</h3><p>手机打开控制台启动 App；有 WebUI 的应用点「管理」直达自己的后台。</p></div>
     </div>
@@ -344,6 +555,8 @@ httpd.dynamic(<span class="s">"POST"</span>, base .. <span class="s">"/config"</
   </div>
 </section>
 
+</main>
+
 <!-- ================= FOOTER ================= -->
 <footer class="footer">
   <div class="wrap footer-inner">
@@ -355,7 +568,7 @@ httpd.dynamic(<span class="s">"POST"</span>, base .. <span class="s">"/config"</
       </div>
     </div>
     <div class="footer-links">
-      <div><h4>文档</h4><a href="docs/STATUS.md">实现状态</a><a href="docs/LUA-API.md">Lua API</a><a href="docs/CLOCTECK-HTTP-COMPAT.md">HTTP 契约</a><a href="docs/ECOSYSTEM-VISION.md">生态愿景</a></div>
+      <div><h4>文档</h4><a href="docs/STATUS.md">实现状态</a><a href="docs/WIFI-PROVISIONING-PLAN.md">配网指南</a><a href="docs/LUA-API.md">Lua API</a><a href="docs/CLOCTECK-HTTP-COMPAT.md">HTTP 契约</a><a href="docs/ECOSYSTEM-VISION.md">生态愿景</a></div>
       <div><h4>参与</h4><a href="docs/CONTRIBUTING.md">贡献规范</a><a href="docs/REPOSITORY-LAYOUT.md">目录结构</a><a href="docs/BRINGUP.md">上板指南</a><a href="docs/QEMU-VERIFY.md">QEMU 验证</a></div>
       <div><h4>致谢</h4><a href="https://github.com/peng-zhihui/HoloCubic" target="_blank" rel="noopener">HoloCubic · 稚晖君</a><a href="https://github.com/clocteck/holocubic-apps" target="_blank" rel="noopener">ClocTeck 应用契约</a><a href="https://clocteck.com/pages/holocubic" target="_blank" rel="noopener">ClocTeck 官网</a></div>
     </div>

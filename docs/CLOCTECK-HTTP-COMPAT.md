@@ -60,7 +60,7 @@
 | 旧管理接口 `/api/apps`、`/api/launch`(`/launch`)、`/api/stop`、`/api/rescan`(`/rescan`)、`/api/info`(`/info`) | `hc_http.c` | ✅ 保留 |
 | 真机抓图 `GET /api/screenshot`：返回 240×240 16bpp BMP565（`BI_BITFIELDS`，由 LVGL flush 旁路维护 PSRAM 影子帧缓冲，逐区域累积以支持局部刷新；QEMU 直读 VRAM） | `hc_http.c` + `hc_hal.c` | ✅ 本固件扩展，用于无回读通道的 ST7789V2 屏幕调试 |
 | 调屏 `GET /api/panel[?madctl=0x88&yoff=80&inv=1]`：运行时改 ST7789 MADCTL / 行偏移 / 反色，返回当前参数 | `hc_http.c` + `hc_hal.c` | ✅ 本固件扩展，棱镜/无棱镜对屏无需重烧 |
-| Wi-Fi 配网 `GET /api/wifi`、`POST /api/wifi`（JSON `{"ssid":...,"pass":...}` 或表单）：查状态/保存 STA 凭据并连接路由器 | `hc_http.c` + `hc_hal.c` | ✅ 本固件扩展，控制台「系统」页有表单；解决电脑连 SoftAP 时断外网的冲突 |
+| Wi-Fi 配网闭环：`GET /api/wifi`（扩展 `mode/ap/sta/ip/ssid/saved_ssid/ap_ssid/ap_ip/hostname/state/provisioning/smartconfig/ap_persist/reconnect_tries`）、`POST /api/wifi`（JSON/表单，支持 `async=1` 后台连接）、`GET /api/wifi/scan`（附近 AP）、`POST /api/wifi/provision`（进入/退出配网态、可选 SmartConfig）、`POST /api/wifi/forget`（清凭据回 SoftAP）、`POST /api/wifi/smartconfig`、`POST /api/wifi/ap`（AP 常开开关） | `hc_http.c` + `hc_hal.c`（`hc_hal_wifi_tick()` 接入 `main.c`） | ✅ 2026-12-27 全量落地；手机端扫描选网向导 + 屏幕配网卡片/二维码；mDNS `holocubic-XXXX.local`；错误密码/断线自动回退 SoftAP |
 | 桌面孪生与契约门禁：`sim/admin_http.py` 同步 19 条路由，`tools/contract_check.py` 支持 PUT/DELETE | `sim/`、`tools/` | ✅ 5/5 |
 | 回归：`unittest` 23/23（新增 `sim/tests/test_http_fs.py` 3 项） | `sim/tests/` | ✅ |
 
@@ -79,7 +79,7 @@
 | DevTools `/devtools/api/*` | 官方是 `devtools` App 用 Lua `httpd` 实现，我们在页面层已提供等价的文件管理；API 级兼容（`info/list/stat/read/apps/code/*/upload`） | 用内建 Lua service 或固件路由补齐；`read` 分块、`upload` 分块、`rmdir?recursive=1` |
 | `websocket` 的 `wss://` TLS 传输 | 当前实装 `ws://` 完整 RFC6455；`wss://` 显式拒绝 | 接入 `esp-tls` 客户端 |
 | 官方 App 的网页控制（鱼缸投喂、音乐/电台网页管理、天气配置） | `httpd`、`http`、`wifi`、`net`、`websocket`、`mqtt` **均已实装**；鱼缸与天气已跑通 | 逐个部署剩余官方 App 验收 |
-| Wi-Fi 配网 / Settings WebUI / 应用中心（Cubic Store） | ClocTeck 未公开协议；本固件已有 SoftAP 配网 + `POST /api/wifi` 表单 | 保持自有接口，不臆造 ClocTeck 私有接口 |
+| Settings WebUI / 应用中心（Cubic Store） | ClocTeck 未公开协议；Wi-Fi 配网闭环已按自有接口全量落地（见 `WIFI-PROVISIONING-PLAN.md`） | 保持自有接口，不臆造 ClocTeck 私有接口 |
 | OTA 固件更新 | ClocTeck 未公开 | 不做兼容承诺 |
 
 ### 与 ClocTeck 的已知差异
