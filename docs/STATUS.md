@@ -1,7 +1,7 @@
 # 实现状态单一真源（STATUS）
 
 > **维护铁律**：任何代码、后台、交互、配置或 App 改动后，必须在同一轮同步更新本文件与对应专题文档，不等用户询问。规范见 [`CONTRIBUTING.md`](CONTRIBUTING.md)。
-> 最后同步：**2026-12-28**（官网新增 Apple 式分层配网流程指南：概览 → 分步交互 → 关键能力 → 渐进披露技术细节，并发布至 `holocubic.zcwxt.com`）
+> 最后同步：**2026-12-28**（iOS 式分层架构落地：`hc_board` 板级 profile + `hc_display` 逻辑/物理缩放与 safeArea + `hc_layout` Cassowary 约束求解器 + `hc`/`layout` Lua 超集 API；QEMU 240×240 直通与 320×240 letterbox 双模式实测通过）
 
 ---
 
@@ -12,7 +12,10 @@
 | 板级 profile：微雪 ESP32-S3-LCD-1.3-C 棱镜版 | ✅ 真机跑通 | R16N8：16 MB Flash + 8 MB OPI PSRAM，240×240 ST7789V2 SPI（SCK40/MOSI41/DC38/CS39/RES42/BL20，40 MHz），棱镜 `MADCTL=0x88`/`yoff=80`/`INVON` |
 | QMI8658 (0x6B, SDA47/SCL48)、WS2812 (GPIO15)、TF 卡 `/sd`、片上回退 | ✅ | 50 Hz IMU 采样 + 25 Hz `HC_EV_IMU`；影子帧缓冲 `/api/screenshot` BMP565 |
 | QEMU 硬件级模拟 | ✅ | `esp_develop_9.2.2_20261109`，`open_eth` + `hostfwd tcp::8080-:80`；见 [`QEMU-VERIFY.md`](QEMU-VERIFY.md) |
-| 多板 profile / 逻辑 320×240 缩放层 | 🟡 设计中 | 见 [`MULTI-BOARD-R16N8.md`](MULTI-BOARD-R16N8.md) |
+| 板级 profile 层 `hc_board` | ✅ 已落地 | 编译期单一真源（微雪棱镜 / ClocTeck 320×240 / QEMU RGB / Generic R16N8），`Kconfig` 可选逻辑画布与 fit 策略；`hc_hal.h` 保留兼容别名 |
+| 显示抽象层 `hc_display` | ✅ QEMU 双模式验收 | traits（logic/phys/viewport/safeArea/scale/fit/prism/passthrough）、正逆坐标统一映射、定点最近邻 letterbox 缩放 + 一行缓冲；320×240→240×240（0.75×、上下 30px 黑边）QEMU 实拍通过 |
+| 约束布局层 `hc_layout`（Amoeba/Cassowary） | ✅ QEMU 验收 | MIT 单文件求解器（Auto Layout 同源算法），Lua `layout.new/constraint/solve` + 声明式锚点 + `hc.traits/api_level/safe_area`；见 [`LUA-API.md`](LUA-API.md) |
+| 多板适配进展 | 🟡 Tier 2 完成、Tier 3 待硬件 | 逻辑缩放与 trait 协商已具备；ClocTeck 实物引脚/SH8601 驱动待校验，见 [`MULTI-BOARD-R16N8.md`](MULTI-BOARD-R16N8.md) |
 | Python 模拟器 | ❌ 已弃用 | 仅留历史契约审计资料，**不作为验收手段** |
 
 ## 2. 交互定稿（QMI8658 等效输入）
@@ -39,7 +42,7 @@
 
 ### 3.2 本固件扩展
 
-`/api/info`、`/api/apps`、`/api/launch`、`/api/stop`、`/api/rescan`、`/api/screenshot`、`/api/panel`、`/api/imu`、`/api/input`、`/api/system/fs/read`。
+`/api/info`、`/api/apps`、`/api/launch`、`/api/stop`、`/api/rescan`、`/api/screenshot`、`/api/panel`、`/api/imu`、`/api/input`、`/api/system/fs/read`、`/api/traits`（**2026-12-28 新增**：Open API 超集契约，暴露 `api_level="clocteck-superset-1"`、board、logic/physical/viewport/safe_area/scale/fit/has_prism/passthrough；`/api/info` 同步返回 `version`/`api_level`/`board`/`logic_w/h`/`phys_w/h`）。
 
 **Wi-Fi 配网闭环（2026-12-27 全量落地，详见 [`WIFI-PROVISIONING-PLAN.md`](WIFI-PROVISIONING-PLAN.md)）**：
 
@@ -96,8 +99,20 @@
 
 App 列表操作列固定三列「**启动 | 退出 | 管理**」，管理在第三列；无 WebUI 的 App 第三列留空；仅 `allow_webui=true` 且已注册 Lua 路由时按钮可点，直达 `/<app-id>/`。
 
+## 6.5 iOS 式分层与 Open API 超集（2026-12-28 落地）
+
+| 层 | 组件 | 职责 | 借鉴 iOS 的概念 |
+|---|---|---|---|
+| L1.5 | `hc_board` | 板级不可变 profile（物理/逻辑尺寸、引脚、LCD 控制器、棱镜、IMU/按键、fit） | Device / Board Profile |
+| L2.5 | `hc_display` | traits、safeArea、正逆坐标统一映射、定点最近邻 letterbox/crop/stretch flush | Point × scale、Safe Area、坐标转换 |
+| L3.5 | `hc_layout` | Amoeba Cassowary 约束求解器 + 声明式锚点求解（`layout.solve`） | Auto Layout（同源 Cassowary 算法） |
+| L4 | `hc`/`layout` Lua + `/api/traits` | `hc.traits/api_level/version/safe_area`、`layout.new/constraint/solve` | Trait Collection / 能力协商 |
+
+分层依赖单向：`hc_display → hc_board`，`hc_hal → hc_display/hc_board`，`hc_layout → hc_display/hc_board`；板级 MADCTL/yoff/INVON 永不泄漏到 App。ClocTeck 原模块签名全部保持不变，新增 `hc`/`layout` 与 `/api/traits` 构成超集（`clocteck-superset-1`）。示例 App `sim/sd/apps/AdaptiveLayout/` 演示底层求解器 + 高层锚点绑定 safeArea。
+
 ## 7. 变更记录（最新在前）
 
+- **2026-12-28 · iOS 式分层架构与 Open API 超集（QEMU 双模式实测通过）**：新增 `hc_board`/`hc_display`/`hc_layout` 三个组件，引入 MIT 许可的 Amoeba（Cassowary）约束求解器与 `hc`/`layout` Lua 超集 API、`/api/traits`；`hc_hal` 的 display flush 与截图统一经显示抽象层。QEMU 实测发现并修复 3 处缺陷：Amoeba `am_addconstant` 在关系之后为右手项（`hc_layout_eq` 多取负号）、`hc_layout_anchor_terms` 对 `safe`/`env` 目标漏构造 LHS 且未传表达式 offset、`hc_board.h` 未包含 `sdkconfig.h` 致 Kconfig 选项编译期不可见；另修正 `Kconfig` 的 `HC_DISPLAY_SCALE_DEMO` 依赖并给 QEMU 非直通路径加整帧聚合（虚拟 RGB 驱动不支持逐行 draw_bitmap）。240×240 直通与 320×240 letterbox 缩放两档均验证 `/api/traits`、`AdaptiveLayout` 求解与实拍画面；真机固件编译通过（`0x23da90`，44% 余量），详见 [`ARCHITECTURE.md`](ARCHITECTURE.md)、[`QEMU-VERIFY.md`](QEMU-VERIFY.md)。
 - **2026-12-28 · 官网新增 Apple 式分层配网流程**：`website/` 新增 `#setup` 完整叙事章节（概览四步条 `#setup` → 设备/手机双屏交互分步 `#setup-steps` → 关键能力三栏 `#setup-highlights` → `<details>` 渐进披露技术细节与 API `#setup-details`），全局导航与移动菜单加「配网」入口，开发者安装步骤与页脚链接指向配网指南；新增真机棱镜视角实拍 `assets/setup-wifi.png`；桌面 1440px 与移动 500px 视口及步骤切换交互截图验证通过，并发布至公开仓库 `zed2015/holocubic-os`。
 - **2026-12-27 · 新设备 Wi-Fi 配网闭环全量落地并真机验收通过**：HAL/HTTP/手机控制台/屏幕二维码 P0+P1+P2 全部实装并烧录（固件 `0x22d875`）：扫描选网、异步连接与轮询、错误密码回退 SoftAP、忘记网络、SmartConfig、AP 常开开关、mDNS、屏幕 `SETUP WIFI` 二维码与连接 IP 提示；验收 9/9 通过，核心 HTTP 接口全部 200，详见 [`WIFI-PROVISIONING-PLAN.md`](WIFI-PROVISIONING-PLAN.md) 第 8 节。期间修复内部 RAM/mDNS 崩溃、SoftAP beacon DMA 失败、LAN 配网 HTTP socket 被重置、SmartConfig 停启与 forget 延迟判断等问题。
 - **2026-12-27 · 主线固件推送私有仓库 + 配网闭环方案**：主线工程推送至私有仓库 `zed2015/holocubic-os-fw`（master，339 文件，无敏感信息）；对照 ClocTeck 官方用户指南形成 `docs/WIFI-PROVISIONING-PLAN.md`（P0/P1/P2 分期与待确认取舍），**配网代码尚未改动，等待方案确认**。

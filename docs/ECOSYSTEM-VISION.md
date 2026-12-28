@@ -60,7 +60,7 @@
 | **Tier 2 · 分辨率无关** | 同一 App 包在 240×240 / 320×240 / 其他比例屏自动适配 | 逻辑分辨率三层测试通过，无需改 App 代码 |
 | **Tier 3 · 生态分发** | 应用中心、签名/沙箱、OTA、跨板包市场 | 按后续公开协议实施 |
 
-当前目标：**全部核心模块达到 Tier 0–1，显示层推进 Tier 2**。
+当前状态：**Tier 0–1 已完成；Tier 2 的软件基座已落地（2026-12-28：`hc_board` profile + `hc_display` 逻辑/物理 traits、safeArea、letterbox 缩放 + `hc_layout` Cassowary 约束求解器 + `hc`/`layout` Lua 超集 API；QEMU 240×240 直通与 320×240 缩放双模式实测通过），下一步是按 traits 把自家 App 原生化并做多尺寸验收矩阵**；Tier 3 待后续公开协议。
 
 ## 4. API 兼容原则（强制）
 

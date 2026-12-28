@@ -61,6 +61,10 @@ firmware/
 │   └── idf_component.yml      # 托管组件依赖（Lua、LVGL、led_strip、sh8601）
 ├── components/
 │   ├── hc_core/               # 核心事件/常量/JSON 公共定义
+│   ├── hc_board/              # L1.5 板级 profile 契约与 Kconfig（单一真源，含 hc_board.h/Kconfig）
+│   ├── hc_display/            # L2.5 逻辑/物理 traits、safeArea、正逆映射与缩放 flush
+│   ├── hc_layout/             # L3.5 Amoeba Cassowary 约束求解器 + hc/layout Lua 超集 API
+│   │   └── src/vendor/        # Amoeba MIT 单文件源码（amoeba.h、lua_amoeba.c、LICENSE）
 │   ├── hc_hal/                # 板级 HAL：SPI LCD、QMI8658、WS2812、Wi-Fi、存储、NVS
 │   ├── hc_appmgr/             # App 扫描、app.info 解析、生命周期、HOME 长按全局退出
 │   ├── hc_dynapp/             # 动态 App 装载辅助

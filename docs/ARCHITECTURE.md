@@ -164,3 +164,31 @@ render.py ←── lua_api.py ←── runtime.py ←── main.py
 | CLI `list/validate/run` | `hc_http` 管理页 + `tools/` 校验打包 | 见 [ROADMAP.md](ROADMAP.md) P1 |
 
 三库横向审计与范式选型依据见 [REFERENCE-AUDIT.md](REFERENCE-AUDIT.md)。
+
+---
+
+## 7. iOS 式分层架构（2026-12-28 落地）
+
+目标：把「ESP32 上的 iOS」落成可长期迭代的分层体系；对外 Open API 是 ClocTeck 公开契约的超集（`api_level = clocteck-superset-1`），所有既有模块签名与 HTTP 路由向后兼容。
+
+```text
+┌──────────────────────────────────────────────────────────────┐
+│ Lua App（ClocTeck 原版 / HoloCubic 自适应 App）                │
+│   hc.traits() / layout.solve() / lv_* / http / wifi ...       │
+├───────────────────────────┬──────────────────────────────────┤
+│ hc_layout (L3.5)          │ hc_http /api/traits, /api/info   │
+│ Amoeba Cassowary 求解器    │                                  │
+├───────────────────────────┴──────────────────────────────────┤
+│ hc_display (L2.5)  traits / safeArea / 正逆映射 / letterbox   │
+├──────────────────────────────────────────────────────────────┤
+│ hc_board (L1.5)    编译期板级 profile（尺寸/引脚/驱动/棱镜）    │
+├──────────────────────────────────────────────────────────────┤
+│ hc_hal / ESP-IDF   面板 flush、输入、Wi-Fi、FATFS、PSRAM       │
+└──────────────────────────────────────────────────────────────┘
+```
+
+- **依赖方向单向**：`hc_display → hc_board`、`hc_layout → hc_display/hc_board`、`hc_hal → hc_display/hc_board`；不存在反向依赖或板级宏泄漏到 App。
+- **逻辑/物理解耦（对应 Point × scale）**：App 用 `hc.traits().logic_w/logic_h` 与 `safe_area` 布局；`hc_display_flush_mapped()` 在 flush 通路做定点最近邻缩放，仅需一行物理宽行缓冲，无需二级 framebuffer；`map_point`/`unmap_point` 为同一套正逆变换，供未来触控输入反变换复用。
+- **约束求解（对应 Auto Layout）**：`hc_layout` 内置 MIT 许可的 Amoeba（Cassowary 算法单文件实现，源码见 `components/hc_layout/src/vendor/`），提供底层 `layout.new/constraint` 与高层声明式 `layout.solve({views=...})`，支持 `safe.left/right ± n`、`view.anchor ± n`、`50%`、强度 `weak/medium/strong/required`。
+- **兼容性兜底（对应 Compatibility Mode）**：`CONFIG_HC_DISPLAY_SCALE_DEMO` 让未修改的 320×240 官方 App 在 240×240 面板上以 0.75× 居中 letterbox 运行（上下各 30px 黑边）；自家 App 可按 traits 原生自适应。
+- **板级单一真源**：`hc_board/Kconfig` 选择板型、逻辑画布宽高与 fit 策略；`hc_hal.h` 保留同名 `HC_SCREEN_W/HC_LCD_*` 兼容别名，既有代码无需改动。`hc_board.h` 显式包含 `sdkconfig.h`，确保 Kconfig 选项在编译期可见。

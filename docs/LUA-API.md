@@ -85,6 +85,32 @@ http.createConnection(url[, method][, options])    -- connection
 - 2026-12-26：`sjson.decode` 递归下降解析（含 `\uXXXX`）；`httpd` 通配路由 + 64 条 Lua 路由表；`file:read(n)` 4 MB 上限与短读循环；`i2s` 纯常量表以走官方 `microphone.lua` 的 `unavailable` 降级；Lua VM 分代 GC + 启动入口 10 s 预算。
 - 2026-12-27：统一异步事件总线（`hc_lua_msg_post/poll` 与 `hc_lua_net_poll`），后台任务只投递纯 C 事件，Lua userdata 与回调全部在主线程执行；`http` 异步回调通过 VM token 防跨 App 误投递。
 
+## 7.5 HoloCubic OS 超集 API（2026-12-28 新增）
+
+ClocTeck 原模块名与签名全部不变；新增全局 `hc` 与 `layout` 构成 Open API 超集（`hc.api_level() == "clocteck-superset-1"`）。
+
+### `hc` 系统能力模块
+
+| 函数 | 返回 | 说明 |
+|---|---|---|
+| `hc.version()` | string | `"1.0.0"` |
+| `hc.api_level()` | string | `"clocteck-superset-1"` |
+| `hc.board()` | string | 板级 profile 名（如 `waveshare-lcd13-prism`、`qemu-esp32s3-rgb`） |
+| `hc.traits()` | table | `board, logic_w, logic_h, phys_w, phys_h, safe_x, safe_y, safe_w, safe_h, scale_x, scale_y, has_prism, passthrough, fit` |
+| `hc.safe_area()` | 4 个 integer | `safe_x, safe_y, safe_w, safe_h`；对应 HTTP `/api/traits` |
+
+### `layout` 约束布局（底层 Amoeba Cassowary + 高层声明式）
+
+- 底层完整注册 Amoeba Lua 绑定：`layout.new(auto_update)`、`solver:var(name)`、`solver:constraint()`、`solver:add(c)`、`var:value()`、强度 `layout.weak/medium/strong/required` 与关系 `==/<=/>=`。
+- 高层 `layout.solve(spec) -> { [name] = {x, y, w, h}, ... }`：
+  - `spec.width/height` 覆盖环境尺寸（默认取 `safe_area`）；
+  - `spec.views[name]` 支持锚点 `left/right/top/bottom/width/height/center_x/center_y`，值为数字、`"50%"` 或 `"safe.left + 12"` / `"header.bottom + 10"` / `"footer.top - 10"` 形式的相对表达式；
+  - 单 view 可设 `strength = "weak"|"medium"|"strong"|"required"`（默认 required）；
+  - 自动附加弱约束保证在安全区内，冲突时优先退让弱约束。
+- 也可能通过 `layout.traits()` / `layout.safe_area()` / `layout.version()` 查询显示能力（与 `hc` 同义）。
+
+示例见 `sim/sd/apps/AdaptiveLayout/main.lua`：底层求解 `b = a + 5 = 15.0`，高层把 `header/footer/hero` 绑定到 `safe.*`；在 QEMU 240×240 与 320×240 逻辑缩放两档均通过。
+
 ## 8. 历史模拟器说明
 
 早期 Python 桌面模拟器（`sim/lua_api.py` 中的 `STUB = true` 模块）已弃用，其 `test_e2e.py` 与 `selftest` 断言仅对应历史代码，**不再代表固件状态**；固件/App 验收一律走 QEMU 或真机（见 [`CONTRIBUTING.md`](CONTRIBUTING.md) §5）。

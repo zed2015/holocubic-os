@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="description" content="HoloCubic OS 工程文档 — ClocTeck HTTP 服务与网页端兼容（公开资料 + 实现状态）">
+<title>ClocTeck HTTP 服务与网页端兼容（公开资料 + 实现状态） · HoloCubic OS 文档</title>
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="docs.css">
+</head>
+<body class="doc-page">
+<a class="skip" href="#main">跳到主要内容</a>
+<header class="nav" id="nav">
+  <div class="nav-inner">
+    <a class="nav-brand" href="../index.html#top" aria-label="返回 HoloCubic OS 官网">
+      <span class="brand-mark" aria-hidden="true"><span></span></span>
+      <span class="brand-name">HoloCubic OS</span>
+    </a>
+    <nav class="nav-links" aria-label="主导航">
+      <a href="../index.html#top">概览</a>
+      <a href="../index.html#display">显示</a>
+      <a href="../index.html#setup">配网</a>
+      <a href="../index.html#developers">开发者</a>
+      <a href="../index.html#specs">规格</a>
+      <a href="index.html">ClocTeck HTTP 服务与网页端兼容（公开资料 + 实现状态）</a>
+    </nav>
+    <a class="nav-cta" href="../index.html#console">打开控制台 <span aria-hidden="true">↗</span></a>
+    <button class="nav-menu" id="nav-menu" aria-label="打开菜单" aria-expanded="false" aria-controls="mobile-menu">
+      <span></span><span></span>
+    </button>
+  </div>
+  <div class="mobile-menu" id="mobile-menu" hidden>
+    <a href="../index.html#top">概览</a>
+    <a href="../index.html#display">显示</a>
+    <a href="../index.html#setup">配网</a>
+    <a href="../index.html#developers">开发者</a>
+    <a href="../index.html#specs">规格</a>
+    <a href="index.html">ClocTeck HTTP 服务与网页端兼容（公开资料 + 实现状态）</a>
+    <a href="../index.html#console">打开控制台</a>
+  </div>
+</header>
+
+<main id="main" class="doc-shell">
+<aside class="docs-side" aria-label="文档目录"><h2>工程文档</h2><div class="docs-group"><h3>当前状态</h3><ul><li><a href="STATUS.html">实现状态单一真源（STATUS）</a></li><li><a href="ROADMAP.html">阶段路线与验收标准</a></li><li><a href="ECOSYSTEM-VISION.html">HoloCubic OS — 生态级架构愿景</a></li></ul></div><div class="docs-group"><h3>架构与设计</h3><ul><li><a href="ARCHITECTURE.html">系统架构</a></li><li><a href="MULTI-BOARD-R16N8.html">多板适配与分辨率兼容层设计（ESP32-S3 R16N8 通用目标）</a></li><li><a href="REPOSITORY-LAYOUT.html">代码库目录结构</a></li></ul></div><div class="docs-group"><h3>开发与 API</h3><ul><li><a href="LUA-API.html">Lua API 覆盖清单（固件实现 · 对照 ClocTeck READMELUA.md）</a></li><li><a href="LVGL-API.html">LVGL API 支持清单</a></li><li><a href="APP-PACKAGE.html">App 包规范与生命周期</a></li><li><a href="COMPATIBILITY.html">官方 App 兼容性报告（ClocTeck Lua App）</a></li><li><a href="CLOCTECK-HTTP-COMPAT.html" class="is-active">ClocTeck HTTP 服务与网页端兼容（公开资料 + 实现状态）</a></li></ul></div><div class="docs-group"><h3>硬件与验证</h3><ul><li><a href="BRINGUP.html">微雪 ESP32-S3-LCD-1.3-C（带棱镜版）开箱烧录与 ClocTeck Lua App 指南</a></li><li><a href="QEMU-VERIFY.html">QEMU 硬件级模拟验证（esp32s3 + 虚拟 RGB 屏 + openeth）</a></li><li><a href="VIRTUAL-TARGET.html">虚拟目标板与闭环迭代工作流</a></li><li><a href="SIMULATOR-GUIDE.html">桌面模拟器使用指南</a></li><li><a href="REFERENCE-AUDIT.html">参考库横向审计：代码、架构分层与代码质量</a></li><li><a href="COMPLIANCE.html">许可合规说明</a></li></ul></div><div class="docs-group"><h3>流程与规范</h3><ul><li><a href="WIFI-PROVISIONING-PLAN.html">新设备 Wi-Fi 配网闭环方案（已落地）</a></li><li><a href="CONTRIBUTING.html">贡献与维护规范（开源标准）</a></li></ul></div></aside>
+<article class="docs-article">
+  <p class="doc-crumb"><a href="../index.html#top">HoloCubic OS</a><span>/</span><a href="index.html">文档</a><span>/</span>ClocTeck HTTP 服务与网页端兼容（公开资料 + 实现状态）</p>
+  <p class="doc-kicker">工程文档 · 开发与 API</p>
+  <h1 class="doc-title">ClocTeck HTTP 服务与网页端兼容（公开资料 + 实现状态）</h1>
+  <div class="doc-meta"><span class="pill">docs/CLOCTECK-HTTP-COMPAT.md</span><a href="index.html">全部文档 ↗</a></div>
+  <div class="doc-prose"><h2 id="1-公开资料-2026-12-26-核对">1. 公开资料（2026-12-26 核对）</h2>
+<div class="doc-table-wrap"><table class="doc-table"><thead><tr><th style="text-align:left">来源</th><th style="text-align:left">能拿到什么</th></tr></thead><tbody><tr><td style="text-align:left"><code>clocteck.com/pages/holocubic</code></td><td style="text-align:left">官方规格：ESP32-S3、应用分辨率 <strong>320×240</strong>、Wi-Fi/BT、倾斜切 App + 背面 Home、无触控、Lua + LVGL 8.3 + C++ Host、固件版本 1.221、来源为稚晖君开源 HoloCubic</td></tr>
+<tr><td style="text-align:left"><code>github.com/clocteck/holocubic-apps</code> → <code>README.md</code></td><td style="text-align:left">部署/调试文档：DevTools 页 <code>/devtools/</code>、固件原生文件 API <code>/api/system/fs/*</code>、DevTools API <code>/devtools/api/*</code>、上传流程、<code>curl</code> 示例（本文 §2 的来源）</td></tr>
+<tr><td style="text-align:left"><code>README_LUA.md</code> / <code>README_LVGL.md</code></td><td style="text-align:left"><code>httpd</code> 模块（<code>start/stop/static/dynamic/unregister</code>）、<code>app.route_base()</code>、<code>allow_webui</code>、<code>app.set_home_exit()</code>、<code>sys</code> 设备控制（含 <code>GET /audio/api/settings</code>、<code>POST /audio/api/settings?volume=35</code>）</td></tr>
+<tr><td style="text-align:left"><code>README_HOST_ABI.md</code></td><td style="text-align:left">C/C++ <code>.so</code> 模块 ABI、BLE ABI（与 HTTP 无关）</td></tr>
+<tr><td style="text-align:left"><code>clocteck.com/pages/holocubic-vibe-coding</code></td><td style="text-align:left">安装流程：电脑与设备同局域网 → 用设备 IP 上传 App → 在设备上打开确认</td></tr>
+<tr><td style="text-align:left"><code>clocteck.com/pages/holocubic-apps</code></td><td style="text-align:left">应用中心 45 个 App（<code>devtools</code> 文件管理 111 KiB、<code>settings</code>、<code>wifi_guide</code> 等）</td></tr>
+<tr><td style="text-align:left">hackaday.io ClocTeck 项目页</td><td style="text-align:left">ESP32-S3 + 8 MiB PSRAM、SD 卡 App、320×240</td></tr>
+<tr><td style="text-align:left"><strong>未公开</strong></td><td style="text-align:left">ClocTeck 硬件原理图/引脚表、固件源码（1.221 闭源）、<code>/api/apps</code> 之外的启动器控制 API、OTA/应用商店服务端协议、Wi-Fi 配网页具体路由</td></tr></tbody></table></div>
+<aside class="doc-callout"><div class="doc-callout-title">说明</div><p>硬件结论：ClocTeck 版 HoloCubic 的引脚/屏幕驱动 IC 没有公开资料；可参考的开源硬件是原版 <code>peng-zhihui/HoloCubic</code>（ESP32-PICO-D4 + 240×240 ST7789，与 ClocTeck 版不是同一块板）。因此板级参数只能先做占位 profile，拿到实物/原理图后再填（见 <code>MULTI-BOARD-R16N8.md</code>）。</p></aside>
+<h2 id="2-clocteck-公开的-http-契约">2. ClocTeck 公开的 HTTP 契约</h2>
+<h3 id="2-1-固件原生文件-api-不依赖-devtools-服务是否在跑">2.1 固件原生文件 API（不依赖 DevTools 服务是否在跑）</h3>
+<div class="doc-table-wrap"><table class="doc-table"><thead><tr><th style="text-align:left">方法</th><th style="text-align:left">路径</th><th style="text-align:left">说明</th></tr></thead><tbody><tr><td style="text-align:left">GET</td><td style="text-align:left"><code>/api/system/fs/list?path=/sd/apps</code></td><td style="text-align:left">列目录</td></tr>
+<tr><td style="text-align:left">GET</td><td style="text-align:left"><code>/api/system/fs/stat?path=...</code></td><td style="text-align:left">文件/目录元信息</td></tr>
+<tr><td style="text-align:left">PUT</td><td style="text-align:left"><code>/api/system/fs/upload?path=...</code></td><td style="text-align:left">原始二进制 body 上传</td></tr>
+<tr><td style="text-align:left">POST</td><td style="text-align:left"><code>/api/system/fs/mkdir?path=...</code></td><td style="text-align:left">建目录</td></tr>
+<tr><td style="text-align:left">POST</td><td style="text-align:left"><code>/api/system/fs/rename?from=...&amp;to=...</code></td><td style="text-align:left">重命名/移动</td></tr>
+<tr><td style="text-align:left">DELETE</td><td style="text-align:left"><code>/api/system/fs/remove?path=...</code></td><td style="text-align:left">删文件</td></tr>
+<tr><td style="text-align:left">DELETE</td><td style="text-align:left"><code>/api/system/fs/rmdir?path=...</code></td><td style="text-align:left">删空目录（无递归）</td></tr></tbody></table></div>
+<p>约定：query 值需要 URL 编码；路径以 <code>/sd/...</code> 开头；上传后看响应里的 <code>entry.size</code> 或用 <code>stat/list</code> 核对；单文件上限 64 MB（TF 卡）。</p>
+<h3 id="2-2-devtools-服务-app-级-webui-devtools-package">2.2 DevTools 服务（App 级 WebUI，<code>devtools/package</code>）</h3>
+<ul><li>页面入口 <code>/devtools/</code>（兼容路由 <code>/codeeditor/</code> 重定向到 <code>/devtools/</code>），功能：文件管理（浏览/预览/下载/上传/重命名/删除/建目录）、上传 App 到 <code>/sd/apps/&lt;id&gt;/</code>、<strong>App update</strong>（<code>/reload</code>）、DevRun 在线编辑 <code>/sd/apps/devrun/main.lua</code> 并运行。</li><li>API 前缀 <code>/devtools/api</code>：<code>GET info|list|stat|read|apps|code/read</code>，<code>POST mkdir|rename|reload|code/save|code/run</code>，<code>PUT upload?path=&amp;offset=&amp;total=</code>（旧版 Lua 分块上传，慢），<code>DELETE remove|rmdir?recursive=1</code>。</li><li>读接口分块返回、浏览器下载走文件流；实现方式是 Lua <code>httpd.dynamic()</code> 注册路由（即不是固件写死）。</li></ul>
+<h3 id="2-3-app-webui-模型-lua-侧">2.3 App WebUI 模型（Lua 侧）</h3>
+<ul><li><code>httpd.start(cfg)</code> / <code>stop()</code> / <code>static(route, content_type)</code> / <code>dynamic(method, route, handler)</code> / <code>unregister(method, route)</code>。</li><li>响应表字段：<code>status</code>、<code>type</code>、<code>headers</code>、<code>body</code> 或 <code>getbody</code>；请求字段：<code>method</code>、<code>uri</code>、<code>query</code>、<code>headers</code>、<code>getbody()</code>。</li><li><code>app.route_base()</code> 返回当前 App 的 WebUI 前缀；底层通过「是否注册了 <code>route_base .. &quot;/&quot;</code> 首页路由」判断该 App 有没有 WebUI；<code>app.info</code> 里 <code>allow_webui = true</code> 用于 Service。</li><li>因此官方 App 的网页控制（赛博鱼缸投喂/选鱼、mp3_player/radio 网页管理、settings、wifi_guide）都是「Service 启动后注册 <code>/&lt;app-id&gt;/...</code> 路由」，不是固件内建页面。</li></ul>
+<h2 id="3-本固件实现状态">3. 本固件实现状态</h2>
+<h3 id="已实现-2026-12-27-更新-状态单一真源见-status-md">已实现（2026-12-27 更新；状态单一真源见 <code>STATUS.md</code>）</h3>
+<div class="doc-table-wrap"><table class="doc-table"><thead><tr><th style="text-align:left">项</th><th style="text-align:left">位置</th><th style="text-align:left">状态</th></tr></thead><tbody><tr><td style="text-align:left"><code>/api/system/fs/list</code>（<code>path=</code>，兼容旧 <code>dir=</code>，条目带 <code>mtime</code>）</td><td style="text-align:left"><code>hc_http.c</code></td><td style="text-align:left">✅</td></tr>
+<tr><td style="text-align:left"><code>/api/system/fs/stat</code>（返回 <code>path/size/is_dir/mtime</code> + <code>entry{...}</code>）</td><td style="text-align:left"><code>hc_http.c</code></td><td style="text-align:left">✅</td></tr>
+<tr><td style="text-align:left"><code>/api/system/fs/upload</code>：<strong>PUT</strong> raw body（ClocTeck 原生）+ 保留旧 <strong>POST</strong></td><td style="text-align:left"><code>hc_http.c</code></td><td style="text-align:left">✅</td></tr>
+<tr><td style="text-align:left"><code>/api/system/fs/mkdir</code> / <code>rename</code>（兼容 <code>path/new_path</code>） / <code>remove</code> / <code>rmdir</code>（仅空目录）</td><td style="text-align:left"><code>hc_http.c</code></td><td style="text-align:left">✅</td></tr>
+<tr><td style="text-align:left"><code>GET/POST /audio/api/settings</code>（<code>?volume=0..100</code>，NVS <code>&quot;hc_audio&quot;/&quot;volume&quot;</code>）</td><td style="text-align:left"><code>hc_http.c</code> + <code>hc_lua_bindings.c</code></td><td style="text-align:left">✅ 2026-12-27</td></tr>
+<tr><td style="text-align:left"><code>GET /api/webui</code>：返回当前已注册 Lua 路由与 <code>foreground</code></td><td style="text-align:left"><code>hc_http_lua.c</code> + <code>hc_http.c</code></td><td style="text-align:left">✅ 2026-12-27</td></tr>
+<tr><td style="text-align:left">内置网页控制台 <code>GET /</code>、<code>GET /devtools/</code>，<code>/codeeditor/</code> → 302 <code>/devtools/</code>；<strong>不含 <code>/admin/*</code> 假后台</strong>，App 列表直达 <code>/&lt;app-id&gt;/</code>；2026-12-27 适配手机浏览器（ClocTeck DevTools 浅色触控规范）</td><td style="text-align:left"><code>hc_http/web/index.html</code> + <code>tools/gen_http_web.py</code> 内嵌</td><td style="text-align:left">✅</td></tr>
+<tr><td style="text-align:left">旧管理接口 <code>/api/apps</code>、<code>/api/launch</code>(<code>/launch</code>)、<code>/api/stop</code>、<code>/api/rescan</code>(<code>/rescan</code>)、<code>/api/info</code>(<code>/info</code>)</td><td style="text-align:left"><code>hc_http.c</code></td><td style="text-align:left">✅ 保留</td></tr>
+<tr><td style="text-align:left">真机抓图 <code>GET /api/screenshot</code>：返回 240×240 16bpp BMP565（<code>BI_BITFIELDS</code>，由 LVGL flush 旁路维护 PSRAM 影子帧缓冲，逐区域累积以支持局部刷新；QEMU 直读 VRAM）</td><td style="text-align:left"><code>hc_http.c</code> + <code>hc_hal.c</code></td><td style="text-align:left">✅ 本固件扩展，用于无回读通道的 ST7789V2 屏幕调试</td></tr>
+<tr><td style="text-align:left">调屏 <code>GET /api/panel[?madctl=0x88&amp;yoff=80&amp;inv=1]</code>：运行时改 ST7789 MADCTL / 行偏移 / 反色，返回当前参数</td><td style="text-align:left"><code>hc_http.c</code> + <code>hc_hal.c</code></td><td style="text-align:left">✅ 本固件扩展，棱镜/无棱镜对屏无需重烧</td></tr>
+<tr><td style="text-align:left">Wi-Fi 配网闭环：<code>GET /api/wifi</code>（扩展 <code>mode/ap/sta/ip/ssid/saved_ssid/ap_ssid/ap_ip/hostname/state/provisioning/smartconfig/ap_persist/reconnect_tries</code>）、<code>POST /api/wifi</code>（JSON/表单，支持 <code>async=1</code> 后台连接）、<code>GET /api/wifi/scan</code>（附近 AP）、<code>POST /api/wifi/provision</code>（进入/退出配网态、可选 SmartConfig）、<code>POST /api/wifi/forget</code>（清凭据回 SoftAP）、<code>POST /api/wifi/smartconfig</code>、<code>POST /api/wifi/ap</code>（AP 常开开关）</td><td style="text-align:left"><code>hc_http.c</code> + <code>hc_hal.c</code>（<code>hc_hal_wifi_tick()</code> 接入 <code>main.c</code>）</td><td style="text-align:left">✅ 2026-12-27 全量落地；手机端扫描选网向导 + 屏幕配网卡片/二维码；mDNS <code>holocubic-XXXX.local</code>；错误密码/断线自动回退 SoftAP</td></tr>
+<tr><td style="text-align:left">桌面孪生与契约门禁：<code>sim/admin_http.py</code> 同步 19 条路由，<code>tools/contract_check.py</code> 支持 PUT/DELETE</td><td style="text-align:left"><code>sim/</code>、<code>tools/</code></td><td style="text-align:left">✅ 5/5</td></tr>
+<tr><td style="text-align:left">回归：<code>unittest</code> 23/23（新增 <code>sim/tests/test_http_fs.py</code> 3 项）</td><td style="text-align:left"><code>sim/tests/</code></td><td style="text-align:left">✅</td></tr></tbody></table></div>
+<p>网页控制台功能：应用（列表/启动/退出/重扫）、文件（浏览 <code>/sd</code>、新建目录、多文件上传走 <code>PUT /api/system/fs/upload</code>、重命名、删除文件/空目录）、系统（<code>/api/info</code> 实时刷新 + 接口速查）。单文件 HTML 约 13 KB，随固件内嵌，无外部依赖。</p>
+<p>| Lua <code>httpd</code> 模块（<code>start/stop/static/dynamic/unregister/INDEX_NONE</code>） | <code>hc_http/src/hc_http_lua.c</code> + <code>hc_http.c</code> 通配路由 | ✅ 2026-12-26 || <code>/&lt;app-id&gt;/...</code> App WebUI 路由（<code>app.route_base()</code> 返回真实 <code>/&lt;id&gt;</code>，64 条动态路由表，请求经主循环队列回调 Lua handler） | <code>hc_http_lua.c</code>、<code>hc_appmgr.c</code> | ✅ 2026-12-26 || <code>sjson.decode</code> 递归下降 JSON 解析（含 <code>\uXXXX</code>/转义/数组/对象/浮点） | <code>hc_lua_bindings.c</code> | ✅ 2026-12-26（官方 App POST <code>/feed</code>、<code>/settings</code> 依赖） |</p>
+<p><strong>生态闭环实测（QEMU + <code>open_eth</code>，<code>hostfwd tcp::8080-:80</code>）</strong>：官方 <code>CyberAquarium</code>（v1.3.36，240×240 适配）启动后注册 14 条 <code>/CyberAquarium/...</code> 路由；<code>GET /CyberAquarium/</code> 返回控制页、<code>GET /CyberAquarium/state</code> 返回帧数/FPS/鱼数/token、<code>POST /CyberAquarium/feed</code> 校验 token 后 <code>feeds+1/food+2</code>、<code>POST /CyberAquarium/settings</code> 切换 style 1↔4 并写 <code>settings.*.json</code>；固件原生 <code>/devtools/</code>、<code>/api/info</code>、<code>/api/apps</code>、<code>/api/system/fs/*</code> 同时可用。</p>
+<h3 id="未实现-下一步">未实现（下一步）</h3>
+<div class="doc-table-wrap"><table class="doc-table"><thead><tr><th style="text-align:left">项</th><th style="text-align:left">说明</th><th style="text-align:left">计划</th></tr></thead><tbody><tr><td style="text-align:left">DevTools <code>/devtools/api/*</code></td><td style="text-align:left">官方是 <code>devtools</code> App 用 Lua <code>httpd</code> 实现，我们在页面层已提供等价的文件管理；API 级兼容（<code>info/list/stat/read/apps/code/*/upload</code>）</td><td style="text-align:left">用内建 Lua service 或固件路由补齐；<code>read</code> 分块、<code>upload</code> 分块、<code>rmdir?recursive=1</code></td></tr>
+<tr><td style="text-align:left"><code>websocket</code> 的 <code>wss://</code> TLS 传输</td><td style="text-align:left">当前实装 <code>ws://</code> 完整 RFC6455；<code>wss://</code> 显式拒绝</td><td style="text-align:left">接入 <code>esp-tls</code> 客户端</td></tr>
+<tr><td style="text-align:left">官方 App 的网页控制（鱼缸投喂、音乐/电台网页管理、天气配置）</td><td style="text-align:left"><code>httpd</code>、<code>http</code>、<code>wifi</code>、<code>net</code>、<code>websocket</code>、<code>mqtt</code> <strong>均已实装</strong>；鱼缸与天气已跑通</td><td style="text-align:left">逐个部署剩余官方 App 验收</td></tr>
+<tr><td style="text-align:left">Settings WebUI / 应用中心（Cubic Store）</td><td style="text-align:left">ClocTeck 未公开协议；Wi-Fi 配网闭环已按自有接口全量落地（见 <code>WIFI-PROVISIONING-PLAN.md</code>）</td><td style="text-align:left">保持自有接口，不臆造 ClocTeck 私有接口</td></tr>
+<tr><td style="text-align:left">OTA 固件更新</td><td style="text-align:left">ClocTeck 未公开</td><td style="text-align:left">不做兼容承诺</td></tr></tbody></table></div>
+<h3 id="与-clocteck-的已知差异">与 ClocTeck 的已知差异</h3>
+<ul><li>单文件上传上限：ClocTeck 64 MB（TF 卡）；本固件 <code>HC_HTTP_UPLOAD_MAX = 8 MB</code>（无卡时内部 FATFS 仅 ~6 MB）。官方大包（如 CyberAquarium 4.19 MiB）在 8 MB 内可通过；接 TF 卡后可上调。</li><li>认证：ClocTeck <code>/api/system/fs</code> 公开文档未描述鉴权（同局域网可访问）；本固件同样未加鉴权，仅在 STA 局域网/SoftAP 下可达，后续可加可选 token。</li><li>响应结构：ClocTeck 文档只明确了上传响应带 <code>entry.size</code>；我们的 <code>entry</code> 为 <code>{name,path,size,is_dir,mtime}</code>，并额外保留旧顶层字段 <code>path/size/is_dir/mtime</code>，<code>list</code> 返回数组。</li></ul>
+<h2 id="4-怎么用">4. 怎么用</h2>
+<div class="code-card"><div class="code-head"><span>bash</span><button class="code-copy" type="button">复制</button></div><pre><code># 首次上电：连 SoftAP HoloCubic-XXXX → http://192.168.4.1/
+# STA 后：浏览器打开 http://&lt;设备IP&gt;/  或  http://&lt;设备IP&gt;/devtools/
+
+IP=192.168.1.50
+curl &quot;http://$IP/api/system/fs/list?path=/sd/apps&quot;
+curl -X POST &quot;http://$IP/api/system/fs/mkdir?path=/sd/apps/hello&quot;
+curl -X PUT --data-binary @hello/main.lua &quot;http://$IP/api/system/fs/upload?path=/sd/apps/hello/main.lua&quot;
+curl -X PUT --data-binary @hello/app.info &quot;http://$IP/api/system/fs/upload?path=/sd/apps/hello/app.info&quot;
+curl -X POST &quot;http://$IP/api/rescan&quot;
+curl -X POST &quot;http://$IP/api/launch?id=hello&quot;
+curl &quot;http://$IP/api/info&quot;
+curl -X DELETE &quot;http://$IP/api/system/fs/remove?path=/sd/apps/hello/main.lua&quot;</code></pre></div>
+<aside class="doc-callout"><div class="doc-callout-title">说明</div><p>QEMU 构建现已有 <code>open_eth</code> 虚拟网卡与 <code>-nic user,hostfwd=tcp::8080-:80</code>，<code>hc_http_start()</code> 正常启动，可直接用 <code>curl http://127.0.0.1:8080/...</code> 验证完整 HTTP + App WebUI 闭环（见 <code>QEMU-VERIFY.md</code>）；桌面孪生 <code>sim/admin_http.py</code> 仅作历史契约门禁。</p></aside></div>
+</article>
+<aside class="doc-toc" aria-label="本页目录"><h2>本页内容</h2><a href="#1-公开资料-2026-12-26-核对">1. 公开资料（2026-12-26 核对）</a><a href="#2-clocteck-公开的-http-契约">2. ClocTeck 公开的 HTTP 契约</a><a href="#2-1-固件原生文件-api-不依赖-devtools-服务是否在跑" class="toc-sub">2.1 固件原生文件 API（不依赖 DevTools 服务是否在跑）</a><a href="#2-2-devtools-服务-app-级-webui-devtools-package" class="toc-sub">2.2 DevTools 服务（App 级 WebUI，devtools/package）</a><a href="#2-3-app-webui-模型-lua-侧" class="toc-sub">2.3 App WebUI 模型（Lua 侧）</a><a href="#3-本固件实现状态">3. 本固件实现状态</a><a href="#已实现-2026-12-27-更新-状态单一真源见-status-md" class="toc-sub">已实现（2026-12-27 更新；状态单一真源见 STATUS.md）</a><a href="#未实现-下一步" class="toc-sub">未实现（下一步）</a><a href="#与-clocteck-的已知差异" class="toc-sub">与 ClocTeck 的已知差异</a><a href="#4-怎么用">4. 怎么用</a></aside>
+</main>
+
+<footer class="docs-foot">
+  <div class="docs-foot-inner">
+    <span>实现状态以 <a href="STATUS.html">STATUS.md</a> 为准 · 页面由 <code>website/build_docs.py</code> 从主线 docs 生成</span>
+    <span><a href="index.html">全部文档</a> · <a href="../index.html#top">返回官网 ↗</a></span>
+  </div>
+</footer>
+
+<script src="../app.js"></script>
+<script src="docs.js"></script>
+</body>
+</html>

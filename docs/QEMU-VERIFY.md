@@ -123,3 +123,29 @@ curl -X POST -d "{\"token\":\"$TOKEN\"}" $B/CyberAquarium/feed   # {"fed":true}
 - 历史修复：Lua 5.5 `lua_resume` 需 `&nres`、`luaL_checkinteger` 浮点截断兼容、
   `lua_pushglobaltable` 后再注册、`lv_conf.h` 定义 `LV_CONF_H`、`lv_init()` 前置。
 - 模拟器 Python 版已弃用（用户要求），后续验证只用 QEMU / 真机。
+
+## 7. iOS 式分层与 320×240 逻辑缩放验证（2026-12-28）
+
+默认 `build_qemu` 为 240×240 直通；另有独立 `build_qemu_scale` 验证 320×240 逻辑画布缩放到 240×240 物理面板：
+
+```bash
+printf 'CONFIG_HC_DISPLAY_SCALE_DEMO=y\n' > /tmp/scale_demo.defaults
+idf.py -B build_qemu_scale -DHC_QEMU=1 \
+  -DSDKCONFIG=$PWD/build_qemu_scale/sdkconfig \
+  -DSDKCONFIG_DEFAULTS="$PWD/sdkconfig.defaults;$PWD/sdkconfig.defaults.qemu;/tmp/scale_demo.defaults" \
+  reconfigure build
+# 随后按 §1 merge_bin，并可从直通镜像拷回 0x820000..0xF20000 的 /sd 分区加速启动
+```
+
+验收结果（QEMU `esp_develop_9.2.2_20261109`）：
+
+| 项 | 240×240 直通 | 320×240 letterbox 缩放 |
+|---|---|---|
+| 启动日志 | `display ready logic 240x240 -> phys 240x240` | `display ready logic 320x240 -> phys 240x240 fit=0` |
+| `/api/traits` | scale 1.0、passthrough=true、viewport 240×240 @0,0 | `logic 320x240`、`physical 240x240`、`viewport 240x180 @0,30`、`scale 0.75`、`passthrough=false` |
+| `AdaptiveLayout` | `b=15.0`，`hero 216x148 @12,50`，零 `last_error` | `b=15.0`，按 320 逻辑解算，零 `last_error`，实拍上下 30px 黑边 + 缩放画面正确 |
+| `api_level` | `clocteck-superset-1` | `clocteck-superset-1` |
+
+QEMU 虚拟 RGB 的 `draw_bitmap` 为整窗口单次更新（全局 `update_content`），逐行写会互相覆盖；`hc_hal.c` 对 `HC_QEMU && !passthrough` 使用整帧聚合缓冲 `s_scale_frame` 再一次性提交，真机 ST7789 SPI 逐行写不受影响。
+
+本轮在 QEMU 上定位并修复的 3 处通用缺陷：Amoeba `am_addconstant` 在 `am_setrelation` 之后为右手项（`hc_layout_eq` 多取负号）、`hc_layout_anchor_terms` 对 `safe/env` 目标漏构造 LHS 且漏传表达式 offset、`hc_board.h` 未包含 `sdkconfig.h` 致 Kconfig 选项编译期不可见。

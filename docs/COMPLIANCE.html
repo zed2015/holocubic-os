@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="description" content="HoloCubic OS 工程文档 — 许可合规说明">
+<title>许可合规说明 · HoloCubic OS 文档</title>
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="docs.css">
+</head>
+<body class="doc-page">
+<a class="skip" href="#main">跳到主要内容</a>
+<header class="nav" id="nav">
+  <div class="nav-inner">
+    <a class="nav-brand" href="../index.html#top" aria-label="返回 HoloCubic OS 官网">
+      <span class="brand-mark" aria-hidden="true"><span></span></span>
+      <span class="brand-name">HoloCubic OS</span>
+    </a>
+    <nav class="nav-links" aria-label="主导航">
+      <a href="../index.html#top">概览</a>
+      <a href="../index.html#display">显示</a>
+      <a href="../index.html#setup">配网</a>
+      <a href="../index.html#developers">开发者</a>
+      <a href="../index.html#specs">规格</a>
+      <a href="index.html">许可合规说明</a>
+    </nav>
+    <a class="nav-cta" href="../index.html#console">打开控制台 <span aria-hidden="true">↗</span></a>
+    <button class="nav-menu" id="nav-menu" aria-label="打开菜单" aria-expanded="false" aria-controls="mobile-menu">
+      <span></span><span></span>
+    </button>
+  </div>
+  <div class="mobile-menu" id="mobile-menu" hidden>
+    <a href="../index.html#top">概览</a>
+    <a href="../index.html#display">显示</a>
+    <a href="../index.html#setup">配网</a>
+    <a href="../index.html#developers">开发者</a>
+    <a href="../index.html#specs">规格</a>
+    <a href="index.html">许可合规说明</a>
+    <a href="../index.html#console">打开控制台</a>
+  </div>
+</header>
+
+<main id="main" class="doc-shell">
+<aside class="docs-side" aria-label="文档目录"><h2>工程文档</h2><div class="docs-group"><h3>当前状态</h3><ul><li><a href="STATUS.html">实现状态单一真源（STATUS）</a></li><li><a href="ROADMAP.html">阶段路线与验收标准</a></li><li><a href="ECOSYSTEM-VISION.html">HoloCubic OS — 生态级架构愿景</a></li></ul></div><div class="docs-group"><h3>架构与设计</h3><ul><li><a href="ARCHITECTURE.html">系统架构</a></li><li><a href="MULTI-BOARD-R16N8.html">多板适配与分辨率兼容层设计（ESP32-S3 R16N8 通用目标）</a></li><li><a href="REPOSITORY-LAYOUT.html">代码库目录结构</a></li></ul></div><div class="docs-group"><h3>开发与 API</h3><ul><li><a href="LUA-API.html">Lua API 覆盖清单（固件实现 · 对照 ClocTeck READMELUA.md）</a></li><li><a href="LVGL-API.html">LVGL API 支持清单</a></li><li><a href="APP-PACKAGE.html">App 包规范与生命周期</a></li><li><a href="COMPATIBILITY.html">官方 App 兼容性报告（ClocTeck Lua App）</a></li><li><a href="CLOCTECK-HTTP-COMPAT.html">ClocTeck HTTP 服务与网页端兼容（公开资料 + 实现状态）</a></li></ul></div><div class="docs-group"><h3>硬件与验证</h3><ul><li><a href="BRINGUP.html">微雪 ESP32-S3-LCD-1.3-C（带棱镜版）开箱烧录与 ClocTeck Lua App 指南</a></li><li><a href="QEMU-VERIFY.html">QEMU 硬件级模拟验证（esp32s3 + 虚拟 RGB 屏 + openeth）</a></li><li><a href="VIRTUAL-TARGET.html">虚拟目标板与闭环迭代工作流</a></li><li><a href="SIMULATOR-GUIDE.html">桌面模拟器使用指南</a></li><li><a href="REFERENCE-AUDIT.html">参考库横向审计：代码、架构分层与代码质量</a></li><li><a href="COMPLIANCE.html" class="is-active">许可合规说明</a></li></ul></div><div class="docs-group"><h3>流程与规范</h3><ul><li><a href="WIFI-PROVISIONING-PLAN.html">新设备 Wi-Fi 配网闭环方案（已落地）</a></li><li><a href="CONTRIBUTING.html">贡献与维护规范（开源标准）</a></li></ul></div></aside>
+<article class="docs-article">
+  <p class="doc-crumb"><a href="../index.html#top">HoloCubic OS</a><span>/</span><a href="index.html">文档</a><span>/</span>许可合规说明</p>
+  <p class="doc-kicker">工程文档 · 硬件与验证</p>
+  <h1 class="doc-title">许可合规说明</h1>
+  <div class="doc-meta"><span class="pill">docs/COMPLIANCE.md</span><a href="index.html">全部文档 ↗</a></div>
+  <div class="doc-prose"><h2 id="1-基本原则-api-契约对齐-代码自建">1. 基本原则：API 契约对齐、代码自建</h2>
+<p>本工程（<code>HoloCubic ClocTeck-Compat Runtime</code>）坚持以下策略：</p>
+<ol><li><strong>只对齐公开接口契约与行为事实</strong>：模块名（<code>tmr</code>/<code>sjson</code>/<code>file</code>/<code>app</code> 等 18 个）、函数签名、常量取值、<code>lv_*</code> 命名、<code>app.info</code> 字段与生命周期语义属于接口事实，由 <code title="主线工程内文档，未在官网发布"><code>CONTRACT.md</code></code> 固化。对接口事实的兼容实现不构成对参考库表达性源码的复制。</li><li><strong>代码全部自建</strong>：<code>sim/</code>、<code>docs/</code>、未来 <code>firmware/</code> 与 <code>tools/</code> 均由本工程独立编写，不拷贝 <code>../ref/</code> 下任何 <code>.c</code>/<code>.h</code>/<code>.lua</code>/<code>.py</code>/<code>.mjs</code> 源码、字体位图或资源文件。</li><li><strong>参考库仅作审计与契约核对</strong>：<code>../ref/</code> 位于工作区外、不在本工程交付与构建路径中；<a href="REFERENCE-AUDIT.html">REFERENCE-AUDIT.md</a> 中对具体文件路径、行号、函数名与实测数值的引用属于技术事实描述，不含源码转载。</li><li><strong>保留许可自主</strong>：不引入 GPL-3.0-only 代码或链接其库，避免本工程固件被迫整体采用 GPL-3.0。</li></ol>
+<aside class="doc-callout"><div class="doc-callout-title">说明</div><p>法律提示：本节为工程合规设计说明，不构成正式法律意见；若未来计划引入第三方源码或商业闭源分发，应由法务按实际依赖树复核。</p></aside>
+<hr class="doc-rule">
+<h2 id="2-参考三库许可">2. 参考三库许可</h2>
+<div class="doc-table-wrap"><table class="doc-table"><thead><tr><th style="text-align:left">参考库</th><th style="text-align:left">主许可</th><th style="text-align:left">版权 / 上游</th><th style="text-align:left">关键子组件许可</th><th style="text-align:left">与本工程边界</th></tr></thead><tbody><tr><td style="text-align:left"><code>../ref/ESP32S3_AmoledOS/</code></td><td style="text-align:left"><strong>MIT</strong></td><td style="text-align:left">Copyright (c) 2026 Charlie Gallo（<code>LICENSE</code>）</td><td style="text-align:left"><code>components/elf_loader/</code> Apache-2.0（Espressif）；<code>components/picotts/</code> Apache-2.0（SVOX Pico）；<code>apps/doom/</code> GPL-2.0（Chocolate Doom/doomgeneric）；LVGL、ESP-IDF 各自许可</td><td style="text-align:left">仅借鉴分层契约与防护范式；不复制任何源码</td></tr>
+<tr><td style="text-align:left"><code>../ref/vibeboard-runtime-gpl/</code></td><td style="text-align:left"><strong>GPL-3.0-only</strong></td><td style="text-align:left"><code>LICENSE</code>（GNU GPL v3）；<code>NOTICE.md</code> 声明吸收 <code>upstream/holocubic-apps/</code>（https://github.com/clocteck/holocubic-apps）与 <code>upstream/holocubic-nes-esp32/</code>，二者同为 GPL-3.0</td><td style="text-align:left">吸收的上游 App/NES 源码均 GPL-3.0</td><td style="text-align:left"><strong>高风险参考</strong>：仅核对公开 API 文档（<code>README_LUA.md</code>/<code>README_LVGL.md</code>/<code>app.info</code> 事实），严禁复制其 <code>.lua</code>/<code>.c</code>/<code>.mjs</code></td></tr>
+<tr><td style="text-align:left"><code>../ref/szpi-esp32s3/</code></td><td style="text-align:left"><strong>MIT</strong></td><td style="text-align:left">Copyright (c) 2026 Nie Mingzhao（<code>LICENSE</code>）</td><td style="text-align:left">ESP-IDF、LVGL 9、<code>espressif/lua</code> 各自许可</td><td style="text-align:left">仅借鉴分层纪律与静态检查思路；不复制源码</td></tr></tbody></table></div>
+<p>三库的逐项代码审计、架构对比与选型依据见 <a href="REFERENCE-AUDIT.html">REFERENCE-AUDIT.md</a>。</p>
+<hr class="doc-rule">
+<h2 id="3-gpl-传染边界">3. GPL 传染边界</h2>
+<p><strong>核心判断</strong>：GPL-3.0 的传染性取决于是否构成「衍生作品」或「链接/合并分发」，而非是否兼容同一套 API。因此本工程设置三条硬边界：</p>
+<div class="doc-table-wrap"><table class="doc-table"><thead><tr><th style="text-align:left">边界</th><th style="text-align:left">允许</th><th style="text-align:left">禁止</th></tr></thead><tbody><tr><td style="text-align:left"><strong>接口层</strong></td><td style="text-align:left">对齐 <code>README_LUA.md</code> / <code>README_LVGL.md</code> 中的模块名、函数签名、常量值、<code>app.info</code> 字段、行为语义</td><td style="text-align:left">复制其 Lua 示例脚本、App 实现、C 绑定源码或文档大段原文</td></tr>
+<tr><td style="text-align:left"><strong>代码层</strong></td><td style="text-align:left">独立实现 <code>sim/</code> 与 <code>firmware/</code>；参考 MIT 库的设计思想（算法/架构 idea）</td><td style="text-align:left">复制、改写或微调 VibeBoard 及其 <code>upstream/holocubic-apps/</code>、<code>upstream/holocubic-nes-esp32/</code> 的源码；链接 GPL-only 库</td></tr>
+<tr><td style="text-align:left"><strong>分发层</strong></td><td style="text-align:left">以本工程自有许可单独分发 <code>sim/</code>、<code>firmware/</code>、<code>docs/</code></td><td style="text-align:left">将 GPL-3.0 源码与本工程二进制静态链接或合并为单一衍生作品后以非 GPL 条款分发</td></tr></tbody></table></div>
+<p><strong>特别注意</strong>：</p>
+<ul><li><code>vibeboard-runtime-gpl/modules/nes/</code> 与 <code>upstream/holocubic-nes-esp32/</code> 为 GPL-3.0。P2 若在 <a href="ROADMAP.html">ROADMAP.md</a> 中实现 <code>nes</code> 模块，必须<strong>独立编写</strong>或选用兼容许可的实现，不得直接合入上述源码；否则须触发 GPL-3.0 整体合规评估。</li><li>AmoledOS 虽为 MIT 主许可，但 <code>apps/doom/</code> 为 GPL-2.0、<code>elf_loader/</code> 与 <code>picotts/</code> 为 Apache-2.0。本工程不复制这些子组件，P2 若参考 <code>elf_loader</code> 的 Apache-2.0 实现，需保留其版权与 NOTICE 并遵守 Apache-2.0 条款。</li><li>本项目选择 <strong>MIT 蓝本 + 契约对齐</strong>，正是为了在保持 ClocTeck App 生态兼容的同时，将 GPL 传染风险控制在零。</li></ul>
+<hr class="doc-rule">
+<h2 id="4-依赖组件许可表">4. 依赖组件许可表</h2>
+<h3 id="4-1-p0-桌面模拟器运行依赖-实测">4.1 P0 桌面模拟器运行依赖（实测）</h3>
+<div class="doc-table-wrap"><table class="doc-table"><thead><tr><th style="text-align:left">组件</th><th style="text-align:left">版本</th><th style="text-align:left">许可</th><th style="text-align:left">用途</th></tr></thead><tbody><tr><td style="text-align:left">Python</td><td style="text-align:left">3.11+（实测 3.13.14）</td><td style="text-align:left">PSF License</td><td style="text-align:left">模拟器宿主解释器</td></tr>
+<tr><td style="text-align:left"><code>lupa</code></td><td style="text-align:left">2.9</td><td style="text-align:left">MIT</td><td style="text-align:left">Python ↔ Lua 5.5 桥接；内嵌 Lua 5.5（MIT）</td></tr>
+<tr><td style="text-align:left"><code>Pillow</code></td><td style="text-align:left">13.0.0</td><td style="text-align:left"><code>MIT-CMU</code>（HPND）</td><td style="text-align:left">320×240 RGB 帧渲染、字体与 PNG 导出</td></tr>
+<tr><td style="text-align:left">Python 标准库 <code>unittest</code> / <code>json</code> / <code>zlib</code> / <code>argparse</code> / <code>pathlib</code></td><td style="text-align:left">随 Python</td><td style="text-align:left">PSF License</td><td style="text-align:left">CLI、<code>sjson</code>、<code>zlib</code>、端到端测试</td></tr></tbody></table></div>
+<p><code>sim/render.py</code> 的 <code>FONT_CANDIDATES</code> 仅<strong>按路径引用操作系统字体</strong>（Windows <code>msyh.ttc</code>/<code>simhei.ttf</code>/<code>arial.ttf</code>，macOS <code>PingFang.ttc</code>，Linux <code>DejaVuSans.ttf</code>），不随工程分发字体文件；字体本身遵循各自系统许可（如微软字体不得随工程再分发）。</p>
+<h3 id="4-2-p1-p2-规划中的固件与工具依赖">4.2 P1 / P2 规划中的固件与工具依赖</h3>
+<div class="doc-table-wrap"><table class="doc-table"><thead><tr><th style="text-align:left">组件</th><th style="text-align:left">预期用途</th><th style="text-align:left">许可</th><th style="text-align:left">合规注意</th></tr></thead><tbody><tr><td style="text-align:left">ESP-IDF / FreeRTOS</td><td style="text-align:left">固件基础 SDK</td><td style="text-align:left">Apache-2.0 / MIT（按组件）</td><td style="text-align:left">保留第三方组件清单与版权声明</td></tr>
+<tr><td style="text-align:left">Lua 5.5（<code>espressif/lua</code>）</td><td style="text-align:left"><code>hc_lua</code> 运行时</td><td style="text-align:left">MIT</td><td style="text-align:left">与 <code>lupa</code> 内嵌版本一致</td></tr>
+<tr><td style="text-align:left">LVGL 8.3</td><td style="text-align:left"><code>hc_lua/lv_bindings</code></td><td style="text-align:left">MIT</td><td style="text-align:left">保持 8.3 命名与官方头文件常量一致</td></tr>
+<tr><td style="text-align:left">FATFS</td><td style="text-align:left">SD 文件系统</td><td style="text-align:left">BSD-3-Clause 类</td><td style="text-align:left">遵循上游 NOTICE</td></tr>
+<tr><td style="text-align:left">lwIP / mbedtls</td><td style="text-align:left">网络与 TLS</td><td style="text-align:left">BSD-3-Clause / Apache-2.0</td><td style="text-align:left">与 AmoledOS <code>sim/CMakeLists.txt</code> 同栈思路</td></tr>
+<tr><td style="text-align:left">Espressif <code>elf_loader</code>（如 P2 采用）</td><td style="text-align:left"><code>.so</code> 加载</td><td style="text-align:left">Apache-2.0</td><td style="text-align:left">保留版权与 NOTICE，不得当作自有代码</td></tr>
+<tr><td style="text-align:left"><code>esp32-viper</code>（如 P2 采用）</td><td style="text-align:left"><code>viper.compile_c()</code></td><td style="text-align:left">按上游仓库许可复核</td><td style="text-align:left">引入前单独做许可审计</td></tr>
+<tr><td style="text-align:left">NES 模拟器（如 P2 采用）</td><td style="text-align:left"><code>nes</code> 模块</td><td style="text-align:left">上游多为 GPL</td><td style="text-align:left"><strong>禁止直接合入 GPL 实现</strong>，需自建或复核</td></tr></tbody></table></div>
+<hr class="doc-rule">
+<h2 id="5-本工程许可声明建议">5. 本工程许可声明建议</h2>
+<p>本工程尚未在根目录放置 <code>LICENSE</code> 文件；在进入对外分发阶段前，建议由维护者确定并添加自有许可（考虑参考范式与依赖均为 MIT 兼容，可采用 MIT 或自有商业友好条款），并在根目录 <code>LICENSE</code> 与 <code>docs/COMPLIANCE.md</code> 中同步声明：</p>
+<ul><li>本工程自建代码与文档的许可与版权；</li><li>依赖组件的许可清单（第 4 节）；</li><li>与 ClocTeck 官方 API 契约兼容、但不包含其 GPL 源码的明确说明。</li></ul>
+<p>在此之前，本工程仅供内部开发与契约验证，不得将 <code>../ref/vibeboard-runtime-gpl/</code> 中的任何文件纳入本工程分发包。</p></div>
+</article>
+<aside class="doc-toc" aria-label="本页目录"><h2>本页内容</h2><a href="#1-基本原则-api-契约对齐-代码自建">1. 基本原则：API 契约对齐、代码自建</a><a href="#2-参考三库许可">2. 参考三库许可</a><a href="#3-gpl-传染边界">3. GPL 传染边界</a><a href="#4-依赖组件许可表">4. 依赖组件许可表</a><a href="#4-1-p0-桌面模拟器运行依赖-实测" class="toc-sub">4.1 P0 桌面模拟器运行依赖（实测）</a><a href="#4-2-p1-p2-规划中的固件与工具依赖" class="toc-sub">4.2 P1 / P2 规划中的固件与工具依赖</a><a href="#5-本工程许可声明建议">5. 本工程许可声明建议</a></aside>
+</main>
+
+<footer class="docs-foot">
+  <div class="docs-foot-inner">
+    <span>实现状态以 <a href="STATUS.html">STATUS.md</a> 为准 · 页面由 <code>website/build_docs.py</code> 从主线 docs 生成</span>
+    <span><a href="index.html">全部文档</a> · <a href="../index.html#top">返回官网 ↗</a></span>
+  </div>
+</footer>
+
+<script src="../app.js"></script>
+<script src="docs.js"></script>
+</body>
+</html>

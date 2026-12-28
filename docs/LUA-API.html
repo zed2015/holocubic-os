@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="description" content="HoloCubic OS 工程文档 — Lua API 覆盖清单（固件实现 · 对照 ClocTeck READMELUA.md）">
+<title>Lua API 覆盖清单（固件实现 · 对照 ClocTeck READMELUA.md） · HoloCubic OS 文档</title>
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="docs.css">
+</head>
+<body class="doc-page">
+<a class="skip" href="#main">跳到主要内容</a>
+<header class="nav" id="nav">
+  <div class="nav-inner">
+    <a class="nav-brand" href="../index.html#top" aria-label="返回 HoloCubic OS 官网">
+      <span class="brand-mark" aria-hidden="true"><span></span></span>
+      <span class="brand-name">HoloCubic OS</span>
+    </a>
+    <nav class="nav-links" aria-label="主导航">
+      <a href="../index.html#top">概览</a>
+      <a href="../index.html#display">显示</a>
+      <a href="../index.html#setup">配网</a>
+      <a href="../index.html#developers">开发者</a>
+      <a href="../index.html#specs">规格</a>
+      <a href="index.html">Lua API 覆盖清单（固件实现 · 对照 ClocTeck READMELUA.md）</a>
+    </nav>
+    <a class="nav-cta" href="../index.html#console">打开控制台 <span aria-hidden="true">↗</span></a>
+    <button class="nav-menu" id="nav-menu" aria-label="打开菜单" aria-expanded="false" aria-controls="mobile-menu">
+      <span></span><span></span>
+    </button>
+  </div>
+  <div class="mobile-menu" id="mobile-menu" hidden>
+    <a href="../index.html#top">概览</a>
+    <a href="../index.html#display">显示</a>
+    <a href="../index.html#setup">配网</a>
+    <a href="../index.html#developers">开发者</a>
+    <a href="../index.html#specs">规格</a>
+    <a href="index.html">Lua API 覆盖清单（固件实现 · 对照 ClocTeck READMELUA.md）</a>
+    <a href="../index.html#console">打开控制台</a>
+  </div>
+</header>
+
+<main id="main" class="doc-shell">
+<aside class="docs-side" aria-label="文档目录"><h2>工程文档</h2><div class="docs-group"><h3>当前状态</h3><ul><li><a href="STATUS.html">实现状态单一真源（STATUS）</a></li><li><a href="ROADMAP.html">阶段路线与验收标准</a></li><li><a href="ECOSYSTEM-VISION.html">HoloCubic OS — 生态级架构愿景</a></li></ul></div><div class="docs-group"><h3>架构与设计</h3><ul><li><a href="ARCHITECTURE.html">系统架构</a></li><li><a href="MULTI-BOARD-R16N8.html">多板适配与分辨率兼容层设计（ESP32-S3 R16N8 通用目标）</a></li><li><a href="REPOSITORY-LAYOUT.html">代码库目录结构</a></li></ul></div><div class="docs-group"><h3>开发与 API</h3><ul><li><a href="LUA-API.html" class="is-active">Lua API 覆盖清单（固件实现 · 对照 ClocTeck READMELUA.md）</a></li><li><a href="LVGL-API.html">LVGL API 支持清单</a></li><li><a href="APP-PACKAGE.html">App 包规范与生命周期</a></li><li><a href="COMPATIBILITY.html">官方 App 兼容性报告（ClocTeck Lua App）</a></li><li><a href="CLOCTECK-HTTP-COMPAT.html">ClocTeck HTTP 服务与网页端兼容（公开资料 + 实现状态）</a></li></ul></div><div class="docs-group"><h3>硬件与验证</h3><ul><li><a href="BRINGUP.html">微雪 ESP32-S3-LCD-1.3-C（带棱镜版）开箱烧录与 ClocTeck Lua App 指南</a></li><li><a href="QEMU-VERIFY.html">QEMU 硬件级模拟验证（esp32s3 + 虚拟 RGB 屏 + openeth）</a></li><li><a href="VIRTUAL-TARGET.html">虚拟目标板与闭环迭代工作流</a></li><li><a href="SIMULATOR-GUIDE.html">桌面模拟器使用指南</a></li><li><a href="REFERENCE-AUDIT.html">参考库横向审计：代码、架构分层与代码质量</a></li><li><a href="COMPLIANCE.html">许可合规说明</a></li></ul></div><div class="docs-group"><h3>流程与规范</h3><ul><li><a href="WIFI-PROVISIONING-PLAN.html">新设备 Wi-Fi 配网闭环方案（已落地）</a></li><li><a href="CONTRIBUTING.html">贡献与维护规范（开源标准）</a></li></ul></div></aside>
+<article class="docs-article">
+  <p class="doc-crumb"><a href="../index.html#top">HoloCubic OS</a><span>/</span><a href="index.html">文档</a><span>/</span>Lua API 覆盖清单（固件实现 · 对照 ClocTeck READMELUA.md）</p>
+  <p class="doc-kicker">工程文档 · 开发与 API</p>
+  <h1 class="doc-title">Lua API 覆盖清单（固件实现 · 对照 ClocTeck READMELUA.md）</h1>
+  <div class="doc-meta"><span class="pill">docs/LUA-API.md</span><span class="pill">最后同步 2026-12-27</span><a href="index.html">全部文档 ↗</a></div>
+  <div class="doc-prose"><aside class="doc-callout"><div class="doc-callout-title">说明</div><p>最后同步：<strong>2026-12-27</strong>。覆盖状态以 <a href="STATUS.html"><code>STATUS.md</code></a> 为单一真源；官方接口定义见 <code>../ref/vibeboard-runtime-gpl/upstream/holocubic-apps/README_LUA.md</code>。所有模块作为全局表注入，无需 <code>require</code>；<code>os</code>、<code>io</code>、<code>package</code> 不开放。固件实现主要在 <code>firmware/components/hc_lua/src/</code>。</p></aside>
+<h2 id="1-模块总览">1. 模块总览</h2>
+<div class="doc-table-wrap"><table class="doc-table"><thead><tr><th style="text-align:left">模块</th><th style="text-align:left">固件源文件</th><th style="text-align:left">对齐状态</th></tr></thead><tbody><tr><td style="text-align:left"><code>app</code> <code>key</code> <code>imu</code> <code>tmr</code> <code>sjson</code> <code>time</code> <code>file</code> <code>sys</code> <code>zlib</code></td><td style="text-align:left"><code>hc_lua_bindings.c</code></td><td style="text-align:left">✅ 真实实现</td></tr>
+<tr><td style="text-align:left"><code>http</code></td><td style="text-align:left"><code>hc_lua_http.c</code></td><td style="text-align:left">✅ 官方签名 + 同步/异步回调</td></tr>
+<tr><td style="text-align:left"><code>wifi</code></td><td style="text-align:left"><code>hc_lua_wifi.c</code></td><td style="text-align:left">✅ 真实实现（NodeMCU 风格）</td></tr>
+<tr><td style="text-align:left"><code>net</code> <code>websocket</code> <code>mqtt</code></td><td style="text-align:left"><code>hc_lua_net.c</code></td><td style="text-align:left">✅ 真实实现（<code>ws://</code>；<code>wss://</code> 待 TLS）</td></tr>
+<tr><td style="text-align:left"><code>np</code> <code>viper.buf</code></td><td style="text-align:left"><code>hc_lua_num.c</code></td><td style="text-align:left">✅ 真实实现（纯 C）</td></tr>
+<tr><td style="text-align:left"><code>httpd</code></td><td style="text-align:left"><code>hc_http/src/hc_http_lua.c</code></td><td style="text-align:left">✅ 真实实现</td></tr>
+<tr><td style="text-align:left"><code>lv_*</code> / <code>LV_*</code></td><td style="text-align:left"><code>hc_lv_bindings.c</code></td><td style="text-align:left">✅ 见 <a href="LVGL-API.html"><code>LVGL-API.md</code></a></td></tr>
+<tr><td style="text-align:left"><code>viper.compile_c</code></td><td style="text-align:left"><code>hc_lua_num.c</code></td><td style="text-align:left">❌ 显式不可用（需 Xtensa 机器码编译器）</td></tr>
+<tr><td style="text-align:left"><code>nes</code></td><td style="text-align:left">—</td><td style="text-align:left">❌ 显式不可用（需移植 NES 模拟器）</td></tr>
+<tr><td style="text-align:left"><code>i2s</code></td><td style="text-align:left"><code>hc_lua_bindings.c</code></td><td style="text-align:left">⚠️ 仅常量表（当前板无音频硬件）</td></tr></tbody></table></div>
+<h2 id="2-http-官方签名-2026-12-27-重构">2. <code>http</code> — 官方签名（2026-12-27 重构）</h2>
+<div class="code-card"><div class="code-head"><span>lua</span><button class="code-copy" type="button">复制</button></div><pre><code>http.get(url[, options][, callback])               -- 同步 -&gt; code, body, headers；异步 callback(code, body, headers)
+http.post(url, options, body[, callback])          -- 同上
+http.put(url, options, body[, callback])           -- 同上
+http.delete(url[, options][, body][, callback])    -- 同上
+http.request(url, method[, options][, body][, cb]) -- 同上
+http.createConnection(url[, method][, options])    -- connection</code></pre></div>
+<ul><li><code>options</code>：<code>headers</code>（table）、<code>timeout</code>（<strong>毫秒</strong>，200–60000，默认 5000）、<code>bufsz</code>（默认 16 KB，上限 256 KB）、<code>max_redirects</code>、<code>cert</code>。</li><li>无 <code>callback</code> 同步执行；有 <code>callback</code> 由后台任务执行，主循环派发回调（通过 VM token 防跨 App 误投递）。</li><li>连接对象：<code>on(event, fn)</code>、<code>request()</code>、<code>setmethod()</code>、<code>seturl()</code>、<code>setheader()</code>、<code>setbody()</code>、<code>ack()</code>、<code>close()</code>；事件 <code>connect</code>/<code>headers</code>/<code>data</code>/<code>complete</code>。</li><li><strong>历史兼容</strong>：<code>http.get(url, timeout_ms) -&gt; body, status</code> 与 <code>http.post(url, body, timeout_ms) -&gt; body, status</code> 保留，已部署的旧版 App 不中断；新代码请用官方签名。</li></ul>
+<h2 id="3-wifi-nodemcu-风格">3. <code>wifi</code>（NodeMCU 风格）</h2>
+<p>常量：<code>NULLMODE(0)</code>、<code>STATION(1)</code>、<code>SOFTAP(2)</code>、<code>STATIONAP(3)</code>。</p>
+<ul><li><code>wifi.mode(mode[, save])</code>、<code>start()</code>、<code>stop()</code>、<code>getmode()</code>、<code>getchannel()</code></li><li><code>wifi.sta.config(cfg[, save])</code>、<code>connect()</code>、<code>disconnect()</code>、<code>getip()</code>、<code>getmac()</code>、<code>scan(cfg, cb)</code>、<code>on(event, fn)</code></li><li><code>wifi.ap.config(cfg[, save])</code>、<code>getip()</code>、<code>on(event, fn)</code></li><li>事件：<code>start</code>、<code>stop</code>、<code>connected</code>、<code>disconnected</code>、<code>got_ip</code>；回调 <code>fn(ev, info)</code>，<code>info</code> 为 Lua table（含 <code>ip</code>/<code>netmask</code>/<code>gateway</code>/<code>ssid</code>/<code>channel</code>/<code>reason</code> 等）。</li><li>与 <code>hc_hal</code> 共享同一 esp_wifi/esp_netif 实例；<code>wifi.sta.config(cfg, true)</code> 会写入 NVS <code>&quot;hc_wifi&quot;</code> 并触发连接。</li></ul>
+<h2 id="4-net-websocket-mqtt">4. <code>net</code> / <code>websocket</code> / <code>mqtt</code></h2>
+<h3 id="net"><code>net</code></h3>
+<ul><li>常量 <code>TCP(0)</code>、<code>UDP(1)</code>；<code>createConnection([type[, secure]])</code>、<code>createServer([type[, timeout]])</code>、<code>createUDPSocket()</code>、<code>dns.resolve(host, cb)</code>。</li><li>TCP socket：<code>on(event, fn)</code>、<code>connect(port, host)</code>、<code>send(data[, cb])</code>、<code>close()</code>；事件 <code>connection</code>/<code>receive</code>/<code>sent</code>/<code>disconnection</code>，回调 <code>fn(sock, ...)</code>。</li><li><code>createServer:listen([port][, ip], cb)</code>：accept 后回调 <code>fn(client_sock)</code>；UDP <code>listen([port][, ip])</code>、<code>send(port, ip, data)</code>，<code>receive</code> 回调 <code>fn(data, port, ip)</code>。</li><li>所有 Lua userdata 在主线程创建，后台任务仅投递纯 C 事件。</li></ul>
+<h3 id="websocket"><code>websocket</code></h3>
+<ul><li>常量 <code>TEXT(1)</code>、<code>BINARY(2)</code>；<code>createClient()</code>、<code>config(params)</code>、<code>connect(url)</code>、<code>on(event, fn)</code>、<code>send(message[, opcode])</code>、<code>close()</code>。</li><li>事件 <code>connection</code>/<code>receive</code>/<code>close</code>，回调 <code>fn(client[, data[, opcode]])</code>；支持 PING/PONG 与分片重组（≤64 KB）。</li><li>当前支持 <code>ws://</code>；<code>wss://</code> 显式报错（待接入 <code>esp-tls</code>）。</li></ul>
+<h3 id="mqtt"><code>mqtt</code></h3>
+<ul><li><code>mqtt.Client(clientid, keepalive[, username[, password[, cleansession]]])</code></li><li><code>client:on(event, fn)</code>、<code>connect(host[, port[, secure[, autoreconnect]]][, on_connect[, on_fail]])</code>、<code>publish(topic, payload, qos, retain[, cb])</code>、<code>subscribe(topic_or_table, qos_or_cb[, cb])</code>、<code>unsubscribe(topic_or_table[, cb])</code>、<code>lwt(topic, message[, qos[, retain]])</code>、<code>close()</code>。</li><li>事件 <code>connect</code>/<code>connfail</code>/<code>offline</code>/<code>message</code>/<code>suback</code>/<code>unsuback</code>/<code>puback</code>；<code>message</code> 回调 <code>fn(client, topic, payload)</code>；基于 ESP-IDF <code>mqtt</code> 组件。</li></ul>
+<h2 id="5-np-与-viper">5. <code>np</code> 与 <code>viper</code></h2>
+<ul><li><code>np</code> 数组下标 <strong>1-based</strong>：<code>array</code>/<code>zeros</code>/<code>empty</code>/<code>frombuffer</code>/<code>shape</code>/<code>to_table</code>/<code>fill</code>/<code>add</code>/<code>multiply</code>/<code>divide</code>/<code>sqrt</code>/<code>square</code>/<code>clip</code>/<code>where</code>/<code>sum</code>/<code>matmul</code>/<code>convolve2d</code>/<code>convolve</code>/<code>hanning</code>，以及 <code>np.fft.rfft</code>/<code>rfftfreq</code>。支持 <code>out</code> 原地输出与数组方法 <code>arr:shape()</code>/<code>arr:to_table()</code>/<code>arr:fill(v)</code>。</li><li><code>viper.buf(size)</code> 下标 <strong>0-based</strong>：<code>len()</code>、<code>get8/16/32/f32(index)</code>、<code>set8/16/32/f32(index, value)</code>。</li><li>精度注意：本固件 Lua <code>number</code> 为单精度浮点（float32），大于 2^24 的整数常量无法精确表示；需要精确 32 位数值时用 <code>set8</code>/<code>get8</code> 逐字节读写，或把常量控制在 2^24 以内。</li><li><code>viper.compile_c(source)</code> 显式报错（不提供假成功桩，与官方 <code>FluidPendant</code> 的 <code>pcall</code> 回退模式一致）。</li></ul>
+<h2 id="6-核心模块补齐-2026-12-27">6. 核心模块补齐（2026-12-27）</h2>
+<div class="doc-table-wrap"><table class="doc-table"><thead><tr><th style="text-align:left">模块</th><th style="text-align:left">补齐内容</th></tr></thead><tbody><tr><td style="text-align:left"><code>sjson</code></td><td style="text-align:left">流式 <code>sjson.encoder(value[, opts]) -&gt; encoder:read([size])</code>、<code>sjson.decoder([opts]) -&gt; decoder:write(chunk)/result()</code></td></tr>
+<tr><td style="text-align:left"><code>time</code></td><td style="text-align:left"><code>getlocal()</code>、<code>set(sec[, usec])</code>、<code>cal2epoch(calendar)</code>、<code>settimezone(tz)</code>、<code>initntp([server])</code>、<code>ntpenabled()</code>、<code>ntpstop()</code>（SNTP）</td></tr>
+<tr><td style="text-align:left"><code>file</code></td><td style="text-align:left"><code>rmdir(path)</code>、真实 <code>close([fd])</code>（无参关闭最近打开的 fd）；原有 <code>open/read/readline/write/writeline/seek/flush/exists/list/mkdir/remove/rename/listdir/stat/getcontents/putcontents</code></td></tr>
+<tr><td style="text-align:left"><code>key</code></td><td style="text-align:left"><code>key.off(code, type)</code> 按事件类型精确解绑（位掩码过滤）；<code>key</code> 表同时注册别名 <code>keys</code></td></tr>
+<tr><td style="text-align:left"><code>sys</code></td><td style="text-align:left">原有 <code>version/usage/setbrightness/getbrightness/setled/getled/setcpufreq/getcpufreq</code>，新增 <code>getvolume/setvolume</code>（对应 <code>GET/POST /audio/api/settings</code>）</td></tr>
+<tr><td style="text-align:left"><code>httpd</code></td><td style="text-align:left"><code>start/stop/static/dynamic/unregister</code> + <code>INDEX_NONE</code>，<code>app.route_base()</code> = <code>/&lt;app-id&gt;</code></td></tr></tbody></table></div>
+<h2 id="7-实现要点与历史记录">7. 实现要点与历史记录</h2>
+<ul><li>2026-12-26：<code>sjson.decode</code> 递归下降解析（含 <code>\uXXXX</code>）；<code>httpd</code> 通配路由 + 64 条 Lua 路由表；<code>file:read(n)</code> 4 MB 上限与短读循环；<code>i2s</code> 纯常量表以走官方 <code>microphone.lua</code> 的 <code>unavailable</code> 降级；Lua VM 分代 GC + 启动入口 10 s 预算。</li><li>2026-12-27：统一异步事件总线（<code>hc_lua_msg_post/poll</code> 与 <code>hc_lua_net_poll</code>），后台任务只投递纯 C 事件，Lua userdata 与回调全部在主线程执行；<code>http</code> 异步回调通过 VM token 防跨 App 误投递。</li></ul>
+<h2 id="7-5-holocubic-os-超集-api-2026-12-28-新增">7.5 HoloCubic OS 超集 API（2026-12-28 新增）</h2>
+<p>ClocTeck 原模块名与签名全部不变；新增全局 <code>hc</code> 与 <code>layout</code> 构成 Open API 超集（<code>hc.api_level() == &quot;clocteck-superset-1&quot;</code>）。</p>
+<h3 id="hc-系统能力模块"><code>hc</code> 系统能力模块</h3>
+<div class="doc-table-wrap"><table class="doc-table"><thead><tr><th style="text-align:left">函数</th><th style="text-align:left">返回</th><th style="text-align:left">说明</th></tr></thead><tbody><tr><td style="text-align:left"><code>hc.version()</code></td><td style="text-align:left">string</td><td style="text-align:left"><code>&quot;1.0.0&quot;</code></td></tr>
+<tr><td style="text-align:left"><code>hc.api_level()</code></td><td style="text-align:left">string</td><td style="text-align:left"><code>&quot;clocteck-superset-1&quot;</code></td></tr>
+<tr><td style="text-align:left"><code>hc.board()</code></td><td style="text-align:left">string</td><td style="text-align:left">板级 profile 名（如 <code>waveshare-lcd13-prism</code>、<code>qemu-esp32s3-rgb</code>）</td></tr>
+<tr><td style="text-align:left"><code>hc.traits()</code></td><td style="text-align:left">table</td><td style="text-align:left"><code>board, logic_w, logic_h, phys_w, phys_h, safe_x, safe_y, safe_w, safe_h, scale_x, scale_y, has_prism, passthrough, fit</code></td></tr>
+<tr><td style="text-align:left"><code>hc.safe_area()</code></td><td style="text-align:left">4 个 integer</td><td style="text-align:left"><code>safe_x, safe_y, safe_w, safe_h</code>；对应 HTTP <code>/api/traits</code></td></tr></tbody></table></div>
+<h3 id="layout-约束布局-底层-amoeba-cassowary-高层声明式"><code>layout</code> 约束布局（底层 Amoeba Cassowary + 高层声明式）</h3>
+<ul><li>底层完整注册 Amoeba Lua 绑定：<code>layout.new(auto_update)</code>、<code>solver:var(name)</code>、<code>solver:constraint()</code>、<code>solver:add(c)</code>、<code>var:value()</code>、强度 <code>layout.weak/medium/strong/required</code> 与关系 <code>==/&lt;=/&gt;=</code>。</li><li>高层 <code>layout.solve(spec) -&gt; { [name] = {x, y, w, h}, ... }</code>：<ul><li><code>spec.width/height</code> 覆盖环境尺寸（默认取 <code>safe_area</code>）；</li><li><code>spec.views[name]</code> 支持锚点 <code>left/right/top/bottom/width/height/center_x/center_y</code>，值为数字、<code>&quot;50%&quot;</code> 或 <code>&quot;safe.left + 12&quot;</code> / <code>&quot;header.bottom + 10&quot;</code> / <code>&quot;footer.top - 10&quot;</code> 形式的相对表达式；</li><li>单 view 可设 <code>strength = &quot;weak&quot;|&quot;medium&quot;|&quot;strong&quot;|&quot;required&quot;</code>（默认 required）；</li><li>自动附加弱约束保证在安全区内，冲突时优先退让弱约束。</li></ul></li><li>也可能通过 <code>layout.traits()</code> / <code>layout.safe_area()</code> / <code>layout.version()</code> 查询显示能力（与 <code>hc</code> 同义）。</li></ul>
+<p>示例见 <code>sim/sd/apps/AdaptiveLayout/main.lua</code>：底层求解 <code>b = a + 5 = 15.0</code>，高层把 <code>header/footer/hero</code> 绑定到 <code>safe.*</code>；在 QEMU 240×240 与 320×240 逻辑缩放两档均通过。</p>
+<h2 id="8-历史模拟器说明">8. 历史模拟器说明</h2>
+<p>早期 Python 桌面模拟器（<code>sim/lua_api.py</code> 中的 <code>STUB = true</code> 模块）已弃用，其 <code>test_e2e.py</code> 与 <code>selftest</code> 断言仅对应历史代码，<strong>不再代表固件状态</strong>；固件/App 验收一律走 QEMU 或真机（见 <a href="CONTRIBUTING.html"><code>CONTRIBUTING.md</code></a> §5）。</p></div>
+</article>
+<aside class="doc-toc" aria-label="本页目录"><h2>本页内容</h2><a href="#1-模块总览">1. 模块总览</a><a href="#2-http-官方签名-2026-12-27-重构">2. http — 官方签名（2026-12-27 重构）</a><a href="#3-wifi-nodemcu-风格">3. wifi（NodeMCU 风格）</a><a href="#4-net-websocket-mqtt">4. net / websocket / mqtt</a><a href="#net" class="toc-sub">net</a><a href="#websocket" class="toc-sub">websocket</a><a href="#mqtt" class="toc-sub">mqtt</a><a href="#5-np-与-viper">5. np 与 viper</a><a href="#6-核心模块补齐-2026-12-27">6. 核心模块补齐（2026-12-27）</a><a href="#7-实现要点与历史记录">7. 实现要点与历史记录</a><a href="#7-5-holocubic-os-超集-api-2026-12-28-新增">7.5 HoloCubic OS 超集 API（2026-12-28 新增）</a><a href="#hc-系统能力模块" class="toc-sub">hc 系统能力模块</a><a href="#layout-约束布局-底层-amoeba-cassowary-高层声明式" class="toc-sub">layout 约束布局（底层 Amoeba Cassowary + 高层声明式）</a><a href="#8-历史模拟器说明">8. 历史模拟器说明</a></aside>
+</main>
+
+<footer class="docs-foot">
+  <div class="docs-foot-inner">
+    <span>实现状态以 <a href="STATUS.html">STATUS.md</a> 为准 · 页面由 <code>website/build_docs.py</code> 从主线 docs 生成</span>
+    <span><a href="index.html">全部文档</a> · <a href="../index.html#top">返回官网 ↗</a></span>
+  </div>
+</footer>
+
+<script src="../app.js"></script>
+<script src="docs.js"></script>
+</body>
+</html>

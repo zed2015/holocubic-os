@@ -106,8 +106,13 @@ hc_hal 兼容层  ── phys == logic? ──► 直通 draw_bitmap
 
 ## 240×240 官方 App 适配现状（2026-12-26）
 
-用户决定先完成生态闭环，**320×240 逻辑分辨率/缩放兼容层暂缓**。当前 `sim/sd/apps/CyberAquarium`
-已直接适配 240×240（改 `Aquarium.left/right=14,226`、中心 x=120、水波节点 38、背景 BMP 与
+`sim/sd/apps/CyberAquarium` 已直接适配 240×240（改 `Aquarium.left/right=14,226`、中心 x=120、水波节点 38、背景 BMP 与
 玻璃块裁剪至 240 宽、`neon.lua` 快照 LRU 上限 48），在 QEMU 与 240×240 真机上可原生运行
-（默认 style=1 线稿，style=4 霓虹亦可渲染）。未来做 ClocTeck 320×240 板级 profile 时，
-再引入逻辑画布缩放兼容层，官方 App 的 320×240 原版包可另行保留/按 config 切换。
+（默认 style=1 线稿，style=4 霓虹亦可渲染）。
+
+**2026-12-28 更新：模式 A 缩放兼容层已落地并通过 QEMU 实测。** 板级 profile 收敛到 `hc_board`，
+逻辑/物理映射与 safeArea 收敛到 `hc_display`，Kconfig `CONFIG_HC_DISPLAY_SCALE_DEMO=y` 下 QEMU
+以 320×240 逻辑画布 + 240×240 物理面板运行（0.75× 等比缩放、上下各 30px letterbox），
+`AdaptiveLayout` 示例 App 按 `hc.traits()` 与 `layout.solve()` 自适应并实拍通过（见
+[`QEMU-VERIFY.md`](QEMU-VERIFY.md) §7）。ClocTeck 实物引脚与 SH8601 驱动仍待硬件验证；
+真机微雪板默认 `Kconfig` 逻辑尺寸 240×240 直通，零开销不受影响。

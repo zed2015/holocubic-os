@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="description" content="HoloCubic OS 工程文档 — LVGL API 支持清单">
+<title>LVGL API 支持清单 · HoloCubic OS 文档</title>
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="docs.css">
+</head>
+<body class="doc-page">
+<a class="skip" href="#main">跳到主要内容</a>
+<header class="nav" id="nav">
+  <div class="nav-inner">
+    <a class="nav-brand" href="../index.html#top" aria-label="返回 HoloCubic OS 官网">
+      <span class="brand-mark" aria-hidden="true"><span></span></span>
+      <span class="brand-name">HoloCubic OS</span>
+    </a>
+    <nav class="nav-links" aria-label="主导航">
+      <a href="../index.html#top">概览</a>
+      <a href="../index.html#display">显示</a>
+      <a href="../index.html#setup">配网</a>
+      <a href="../index.html#developers">开发者</a>
+      <a href="../index.html#specs">规格</a>
+      <a href="index.html">LVGL API 支持清单</a>
+    </nav>
+    <a class="nav-cta" href="../index.html#console">打开控制台 <span aria-hidden="true">↗</span></a>
+    <button class="nav-menu" id="nav-menu" aria-label="打开菜单" aria-expanded="false" aria-controls="mobile-menu">
+      <span></span><span></span>
+    </button>
+  </div>
+  <div class="mobile-menu" id="mobile-menu" hidden>
+    <a href="../index.html#top">概览</a>
+    <a href="../index.html#display">显示</a>
+    <a href="../index.html#setup">配网</a>
+    <a href="../index.html#developers">开发者</a>
+    <a href="../index.html#specs">规格</a>
+    <a href="index.html">LVGL API 支持清单</a>
+    <a href="../index.html#console">打开控制台</a>
+  </div>
+</header>
+
+<main id="main" class="doc-shell">
+<aside class="docs-side" aria-label="文档目录"><h2>工程文档</h2><div class="docs-group"><h3>当前状态</h3><ul><li><a href="STATUS.html">实现状态单一真源（STATUS）</a></li><li><a href="ROADMAP.html">阶段路线与验收标准</a></li><li><a href="ECOSYSTEM-VISION.html">HoloCubic OS — 生态级架构愿景</a></li></ul></div><div class="docs-group"><h3>架构与设计</h3><ul><li><a href="ARCHITECTURE.html">系统架构</a></li><li><a href="MULTI-BOARD-R16N8.html">多板适配与分辨率兼容层设计（ESP32-S3 R16N8 通用目标）</a></li><li><a href="REPOSITORY-LAYOUT.html">代码库目录结构</a></li></ul></div><div class="docs-group"><h3>开发与 API</h3><ul><li><a href="LUA-API.html">Lua API 覆盖清单（固件实现 · 对照 ClocTeck READMELUA.md）</a></li><li><a href="LVGL-API.html" class="is-active">LVGL API 支持清单</a></li><li><a href="APP-PACKAGE.html">App 包规范与生命周期</a></li><li><a href="COMPATIBILITY.html">官方 App 兼容性报告（ClocTeck Lua App）</a></li><li><a href="CLOCTECK-HTTP-COMPAT.html">ClocTeck HTTP 服务与网页端兼容（公开资料 + 实现状态）</a></li></ul></div><div class="docs-group"><h3>硬件与验证</h3><ul><li><a href="BRINGUP.html">微雪 ESP32-S3-LCD-1.3-C（带棱镜版）开箱烧录与 ClocTeck Lua App 指南</a></li><li><a href="QEMU-VERIFY.html">QEMU 硬件级模拟验证（esp32s3 + 虚拟 RGB 屏 + openeth）</a></li><li><a href="VIRTUAL-TARGET.html">虚拟目标板与闭环迭代工作流</a></li><li><a href="SIMULATOR-GUIDE.html">桌面模拟器使用指南</a></li><li><a href="REFERENCE-AUDIT.html">参考库横向审计：代码、架构分层与代码质量</a></li><li><a href="COMPLIANCE.html">许可合规说明</a></li></ul></div><div class="docs-group"><h3>流程与规范</h3><ul><li><a href="WIFI-PROVISIONING-PLAN.html">新设备 Wi-Fi 配网闭环方案（已落地）</a></li><li><a href="CONTRIBUTING.html">贡献与维护规范（开源标准）</a></li></ul></div></aside>
+<article class="docs-article">
+  <p class="doc-crumb"><a href="../index.html#top">HoloCubic OS</a><span>/</span><a href="index.html">文档</a><span>/</span>LVGL API 支持清单</p>
+  <p class="doc-kicker">工程文档 · 开发与 API</p>
+  <h1 class="doc-title">LVGL API 支持清单</h1>
+  <div class="doc-meta"><span class="pill">docs/LVGL-API.md</span><a href="index.html">全部文档 ↗</a></div>
+  <div class="doc-prose"><p>本文对照官方 <code title="主线工程内文档，未在官网发布"><code>README_LVGL.md</code></code>，列出当前<strong>模拟器</strong>（<code>sim/lua_api.py</code>）与<strong>固件</strong>（<code>firmware/components/hc_lua/src/hc_lv_bindings.c</code>）两侧的 <code>lv_*</code> / <code>LV_*</code> 支持状态、渲染语义、未覆盖部分与补齐计划。命名遵循 <strong>LVGL 8.3</strong>，对象返回值均为 Lua 层整数 <code>obj_id</code> 句柄，<code>0</code> 表示当前活动屏（固件侧即 <code>lv_scr_act()</code>）。</p>
+<aside class="doc-callout"><div class="doc-callout-title">说明</div><p>数据口径：2026-12-25，与 <code>tools/contract_check.py</code> 第 5 项（LVGL binding surface）同源。官方 App 实测兼容性见 <a href="COMPATIBILITY.html">COMPATIBILITY.md</a>。</p></aside>
+<hr class="doc-rule">
+<h2 id="1-覆盖统计">1. 覆盖统计</h2>
+<div class="doc-table-wrap"><table class="doc-table"><thead><tr><th style="text-align:left">项目</th><th style="text-align:left">模拟器（P0/P0++）</th><th style="text-align:left">固件（hc_lv_bindings.c）</th><th style="text-align:left">说明</th></tr></thead><tbody><tr><td style="text-align:left"><code>lv_*</code> 全局函数</td><td style="text-align:left"><strong>418 个</strong> = 124 个真实实现 + 294 个 no-op 桩</td><td style="text-align:left">66 个核心函数表 + 63 个生成式 style setter + 245 个 no-op 兜底</td><td style="text-align:left">官方 App 实际用到 110 个，两侧 <strong>0 缺失</strong></td></tr>
+<tr><td style="text-align:left"><code>LV_*</code> 常量</td><td style="text-align:left"><strong>160 个</strong>（137 个功能常量 + 15 个字体 token + 8 个符号）</td><td style="text-align:left">118 个（<code>hc_lv_consts[]</code>）</td><td style="text-align:left">固件侧字体 token 同时接受 <code>LV_FONT_MONTSERRAT_*</code> 与 lightuserdata <code>lv_font_t*</code></td></tr>
+<tr><td style="text-align:left">渲染后端</td><td style="text-align:left">保留式场景树 <code>LVScene</code> → <code>DrawCommand</code> → Pillow 320×240</td><td style="text-align:left">真实 LVGL 8.3 对象树 + ST7789</td><td style="text-align:left">固件侧 <code>lv_conf.h</code> 已启用 PNG/LodePNG/大字库/<code>LV_FS_STDIO</code></td></tr>
+<tr><td style="text-align:left">文件来源</td><td style="text-align:left"><code>lv_canvas</code> 像素缓冲、<code>lv_img</code> 读 <code>sim/sd</code> PNG、<code>table</code> 单元格</td><td style="text-align:left"><code>lv_canvas</code> 缓冲优先 PSRAM、<code>lv_img</code> 经 <code>&#x27;S:&#x27; → /sd</code>、<code>table</code> 原生</td><td style="text-align:left"><code>hc_http.c</code> 上传已支持递归建目录</td></tr></tbody></table></div>
+<p><strong>覆盖口径</strong>：官方 <code>README_LVGL.md</code> 列出的 408 个函数中，模拟器 124 个真实（30.4%）、294 个以 no-op 桩注册（72.1%），不存在「既非真实也无桩」的缺失项。桩函数的作用是让官方 App 不因 <code>attempt to call a nil value</code> 中断，而非宣称控件可用。</p>
+<hr class="doc-rule">
+<h2 id="2-真实实现的-lv-模拟器侧-124-个">2. 真实实现的 <code>lv_*</code>（模拟器侧，124 个）</h2>
+<h3 id="2-1-screen-2">2.1 Screen（2）</h3>
+<div class="doc-table-wrap"><table class="doc-table"><thead><tr><th style="text-align:left">函数</th><th style="text-align:left">行为</th></tr></thead><tbody><tr><td style="text-align:left"><code>lv_scr_act()</code></td><td style="text-align:left">返回 <code>scene.active_screen</code>（初始 0）</td></tr>
+<tr><td style="text-align:left"><code>lv_scr_load(scr_id)</code></td><td style="text-align:left">仅 <code>sid == 0</code> 或 <code>sid in scene.screens</code> 时切换活动屏</td></tr></tbody></table></div>
+<h3 id="2-2-object-创建-删除与几何-11">2.2 Object 创建、删除与几何（11）</h3>
+<div class="doc-table-wrap"><table class="doc-table"><thead><tr><th style="text-align:left">函数</th><th style="text-align:left">行为</th></tr></thead><tbody><tr><td style="text-align:left"><code>lv_obj_create(parent)</code></td><td style="text-align:left"><code>parent=nil</code> 创建独立 screen（320×240）；否则挂到父对象，<code>kind=&quot;obj&quot;</code></td></tr>
+<tr><td style="text-align:left"><code>lv_obj_del(obj_id)</code></td><td style="text-align:left">递归删除子树，并清理 <code>root_children</code>/<code>active_screen</code> 与该对象名下的 canvas 缓冲</td></tr>
+<tr><td style="text-align:left"><code>lv_obj_set_pos(x, y)</code> / <code>lv_obj_set_x(x)</code> / <code>lv_obj_set_y(y)</code></td><td style="text-align:left">记录绝对偏移，参与渲染</td></tr>
+<tr><td style="text-align:left"><code>lv_obj_set_size(w, h)</code> / <code>lv_obj_set_width(w)</code> / <code>lv_obj_set_height(h)</code></td><td style="text-align:left">支持 <code>LV_SIZE_CONTENT</code> 语义的默认值；<code>width</code>/<code>height</code> 样式属性同样写入</td></tr>
+<tr><td style="text-align:left"><code>lv_obj_align(obj_id, align[, x_ofs[, y_ofs]])</code></td><td style="text-align:left">9 种 <code>LV_ALIGN_*</code> 基准，按父对象宽高与 <code>pad_all</code> 计算绝对位置；<code>OUT_*</code> 回退 <code>(0,0)</code></td></tr>
+<tr><td style="text-align:left"><code>lv_obj_set_align(...)</code></td><td style="text-align:left">等价 <code>lv_obj_align</code></td></tr>
+<tr><td style="text-align:left"><code>lv_obj_center(obj_id)</code></td><td style="text-align:left">等价 <code>LV_ALIGN_CENTER</code></td></tr></tbody></table></div>
+<p><code>LVScene._align_pos()</code> 负责对齐计算；布局（flex/grid）与滚动的设置函数为桩。</p>
+<h3 id="2-3-label-与-line-5">2.3 Label 与 Line（5）</h3>
+<div class="doc-table-wrap"><table class="doc-table"><thead><tr><th style="text-align:left">函数</th><th style="text-align:left">行为</th></tr></thead><tbody><tr><td style="text-align:left"><code>lv_label_create(parent)</code></td><td style="text-align:left">创建 <code>kind=&quot;label&quot;</code> 对象</td></tr>
+<tr><td style="text-align:left"><code>lv_label_set_text(obj_id, text)</code></td><td style="text-align:left">写入文本，<code>nil</code> 视为空串</td></tr>
+<tr><td style="text-align:left"><code>lv_label_set_text_fmt(obj_id, fmt, ...)</code></td><td style="text-align:left">优先 Lua <code>string.format</code>，失败回退 Python <code>%</code></td></tr>
+<tr><td style="text-align:left"><code>lv_line_create(parent)</code></td><td style="text-align:left">创建 <code>kind=&quot;line&quot;</code> 对象</td></tr>
+<tr><td style="text-align:left"><code>lv_line_set_points(obj_id, points, point_cnt)</code></td><td style="text-align:left">接受 <code>{ {x,y}, ... }</code> / <code>{x=,y=}</code> / 扁平数字数组</td></tr></tbody></table></div>
+<h3 id="2-4-canvas-14-真实像素缓冲">2.4 Canvas（14）——真实像素缓冲</h3>
+<p><code>lv_canvas_create(parent, w, h, fmt)</code> 分配 Pillow RGBA 缓冲，挂在 <code>scene.canvases[obj_id]</code>；每帧 <code>emit_commands()</code> 把缓冲作为 <code>image</code> 命令提交渲染器（RGBA + alpha 合成），像素级可断言。</p>
+<div class="doc-table-wrap"><table class="doc-table"><thead><tr><th style="text-align:left">函数</th><th style="text-align:left">行为</th></tr></thead><tbody><tr><td style="text-align:left"><code>lv_canvas_create(parent, w, h, fmt)</code></td><td style="text-align:left">分配 <code>w×h</code> RGBA 缓冲；<code>fmt</code> 接受 <code>LV_IMG_CF_TRUE_COLOR*</code> 数值</td></tr>
+<tr><td style="text-align:left"><code>lv_canvas_fill_bg(obj_id, color[, opa])</code> / <code>lv_canvas_fill(...)</code></td><td style="text-align:left">整块填充</td></tr>
+<tr><td style="text-align:left"><code>lv_canvas_draw_rect(obj_id, x, y, w, h, ...)</code></td><td style="text-align:left">兼容 <code>(dsc_table)</code> 与 <code>(color, opa, radius)</code> 两类官方签名</td></tr>
+<tr><td style="text-align:left"><code>lv_canvas_draw_line(obj_id, ...)</code></td><td style="text-align:left">兼容 <code>(x1,y1,x2,y2,color,opa,width)</code> 与 <code>(points, cnt, color, opa, width)</code> 两种签名（C7）</td></tr>
+<tr><td style="text-align:left"><code>lv_canvas_draw_text(obj_id, x, y, max_w, text, ...)</code></td><td style="text-align:left">兼容 <code>(text, align, color, opa, font)</code> 与 <code>(dsc_table)</code>；<code>LV_TEXT_ALIGN_CENTER</code> 支持</td></tr>
+<tr><td style="text-align:left"><code>lv_canvas_draw_text_font(...)</code></td><td style="text-align:left">同 <code>lv_canvas_draw_text</code>（官方旧命名的别名）</td></tr>
+<tr><td style="text-align:left"><code>lv_canvas_set_px_color(obj_id, x, y, color[, opa])</code></td><td style="text-align:left">单像素写入，越界忽略</td></tr>
+<tr><td style="text-align:left"><code>lv_canvas_frame_begin/end</code>、<code>lv_canvas_begin/end</code>、<code>lv_begin/lv_end</code></td><td style="text-align:left">可变参数空实现（C9：<code>lv_begin()/lv_end()</code> 无参调用不报错）</td></tr></tbody></table></div>
+<h3 id="2-5-image-10-从-sd-读-png">2.5 Image（10）——从 <code>/sd</code> 读 PNG</h3>
+<div class="doc-table-wrap"><table class="doc-table"><thead><tr><th style="text-align:left">函数</th><th style="text-align:left">行为</th></tr></thead><tbody><tr><td style="text-align:left"><code>lv_img_create(parent)</code></td><td style="text-align:left">创建 <code>kind=&quot;img&quot;</code> 对象</td></tr>
+<tr><td style="text-align:left"><code>lv_img_set_src(obj_id, src)</code></td><td style="text-align:left">接受字符串或 <code>{src=...}</code> 表；<code>S:/apps/x/a.png</code>、<code>/sd/apps/x/a.png</code> 均映射到 <code>sim/sd</code></td></tr>
+<tr><td style="text-align:left"><code>lv_img_set_src_path(obj_id, path)</code></td><td style="text-align:left">直接设置已解析路径</td></tr>
+<tr><td style="text-align:left"><code>lv_img_set_zoom(obj_id, zoom)</code></td><td style="text-align:left">256 = 原比例，渲染器按 <code>zoom/256</code> 缩放</td></tr>
+<tr><td style="text-align:left"><code>lv_img_set_angle(obj_id, angle)</code></td><td style="text-align:left">记录角度（渲染器暂不旋转）</td></tr>
+<tr><td style="text-align:left"><code>lv_img_set_antialias / set_offset_x / set_offset_y / set_pivot</code></td><td style="text-align:left">记录，不改变像素</td></tr>
+<tr><td style="text-align:left"><code>lv_img_free_handle(handle)</code></td><td style="text-align:left">返回 <code>True</code></td></tr></tbody></table></div>
+<p><code>sim/render.py::_load_image()</code> 带 <code>image_cache</code>，缺失文件保持透明不影响其余绘制。</p>
+<h3 id="2-6-table-9-真实单元格存储">2.6 Table（9）——真实单元格存储</h3>
+<div class="doc-table-wrap"><table class="doc-table"><thead><tr><th style="text-align:left">函数</th><th style="text-align:left">行为</th></tr></thead><tbody><tr><td style="text-align:left"><code>lv_table_create(parent)</code></td><td style="text-align:left">创建 <code>kind=&quot;table&quot;</code>，初始 <code>rows=1, cols=1</code></td></tr>
+<tr><td style="text-align:left"><code>lv_table_set_row_cnt</code> / <code>lv_table_set_col_cnt</code></td><td style="text-align:left">更新行列数（最小 1）</td></tr>
+<tr><td style="text-align:left"><code>lv_table_set_col_width(obj_id, col, w)</code></td><td style="text-align:left">列宽（默认 40）</td></tr>
+<tr><td style="text-align:left"><code>lv_table_set_cell_value(obj_id, row, col, text)</code> / <code>lv_table_get_cell_value(...)</code></td><td style="text-align:left">单元格文本读写</td></tr>
+<tr><td style="text-align:left"><code>lv_table_add_cell_ctrl</code> / <code>lv_table_clear_cell_ctrl</code></td><td style="text-align:left">记录型空实现</td></tr>
+<tr><td style="text-align:left"><code>lv_table_get_selected_cell(obj_id)</code></td><td style="text-align:left">返回 <code>(0, 0, True)</code></td></tr></tbody></table></div>
+<p><code>LVScene._emit_table()</code> 按列宽与行高发出背景 <code>rect</code> 与 <code>text</code> 命令。</p>
+<h3 id="2-7-font-3">2.7 Font（3）</h3>
+<div class="doc-table-wrap"><table class="doc-table"><thead><tr><th style="text-align:left">函数</th><th style="text-align:left">行为</th></tr></thead><tbody><tr><td style="text-align:left"><code>lv_font_load(path)</code></td><td style="text-align:left">返回字体 token <code>{__font=&lt;path&gt;, size=&lt;px&gt;, STUB=&quot;font-metrics&quot;}</code>；字号从文件名中最后一个数字推断（如 <code>weather_num_28.bin → 28</code>），钳制 6–96（C8）</td></tr>
+<tr><td style="text-align:left"><code>lv_font_free(handle)</code></td><td style="text-align:left">空实现</td></tr>
+<tr><td style="text-align:left"><code>lv_font_get_line_height(handle)</code></td><td style="text-align:left">返回 <code>size + 4</code></td></tr></tbody></table></div>
+<p>渲染文本时 <code>_font_px()</code> 会把字体 token（table / 数字 / <code>LV_FONT_MONTSERRAT_*</code>）换成像素字号交给 Pillow 字体缓存。</p>
+<h3 id="2-8-style-setter-63">2.8 Style setter（63）</h3>
+<p>由 <code>STYLE_PROPS</code>（<code>sim/lua_api.py</code>）循环生成 <code>lv_obj_set_style_&lt;prop&gt;(obj_id, value, selector=0)</code>；所有 <code>*_color</code> 属性经 <code>_as_color()</code> 归一化为 <code>0xRRGGBB</code>：</p>
+<div class="code-card"><div class="code-head"><span>text</span><button class="code-copy" type="button">复制</button></div><pre><code>bg_color, bg_opa, bg_grad_color, bg_grad_dir, bg_main_stop, bg_grad_stop,
+border_width, border_color, border_opa, border_side, radius,
+text_color, text_opa, text_align, text_font, text_letter_space, text_line_space,
+opa, pad_all, pad_left, pad_top, pad_right, pad_bottom, pad_row, pad_column, pad_gap,
+line_width, line_color, line_opa, line_dash_width, line_dash_gap,
+outline_width, outline_color, outline_opa, outline_pad,
+shadow_width, shadow_color, shadow_opa, shadow_ofs_x, shadow_ofs_y, shadow_spread,
+clip_corner,
+transform_width, transform_height, transform_angle, transform_zoom,
+transform_pivot_x, transform_pivot_y, blend_mode,
+arc_width, arc_color, arc_opa, arc_rounded,
+img_opa, img_recolor, img_recolor_opa,
+anim_duration, width, height, min_width, max_width, min_height, max_height</code></pre></div>
+<aside class="doc-callout"><div class="doc-callout-title">说明</div><p>渲染器实际消费的样式为 <code>bg_*</code>（含渐变方向）/<code>border_*</code>/<code>radius</code>/<code>pad_*</code>/<code>line_*</code>/<code>text_*</code>/<code>img_opa</code>；<code>shadow_*</code>、<code>outline_*</code>、<code>transform_*</code>、<code>arc_*</code>、<code>clip_corner</code>、<code>blend_mode</code> 等写入 <code>obj.styles</code> 但不产生像素效果。<code>selector</code> 参数被忽略（不支持 state/part 分离样式）——所以官方 <code>settings</code> 等 App 调用 <code>lv_obj_set_style_shadow_opa(...)</code> 不再报 nil（C3），但没有阴影像素。</p></aside>
+<h3 id="2-9-监控与工具-5">2.9 监控与工具（5）</h3>
+<div class="doc-table-wrap"><table class="doc-table"><thead><tr><th style="text-align:left">名称</th><th style="text-align:left">行为</th></tr></thead><tbody><tr><td style="text-align:left"><code>lv_lvgl_monitor_reset()</code> / <code>lv_lvgl_monitor_get()</code></td><td style="text-align:left">返回 <code>render_cnt, time_sum_ms, px_sum, last_time_ms, last_px</code>，由 <code>SimRuntime.step()</code> 每帧更新</td></tr>
+<tr><td style="text-align:left"><code>lv_pct(v)</code> / <code>lv_grid_fr(v)</code></td><td style="text-align:left">返回整数 <code>v</code></td></tr>
+<tr><td style="text-align:left"><code>lv_anim_t</code> / <code>lv_style_t</code> / <code>lv_group_create</code></td><td style="text-align:left">返回 <code>{STUB=true, name=...}</code> 的表令牌，允许 App 当作句柄传递而不崩</td></tr></tbody></table></div>
+<h3 id="2-10-真实调用示例">2.10 真实调用示例</h3>
+<div class="code-card"><div class="code-head"><span>lua</span><button class="code-copy" type="button">复制</button></div><pre><code>-- 普通控件（sim/sd/apps/hello/main.lua 风格）
+local root = lv_scr_act()
+local card = lv_obj_create(root)
+lv_obj_set_pos(card, 16, 20)
+lv_obj_set_size(card, 288, 196)
+lv_obj_set_style_bg_color(card, 0x1B2834, 0)
+lv_obj_set_style_border_width(card, 2, 0)
+lv_obj_set_style_radius(card, 10, 0)
+local title = lv_label_create(card)
+lv_label_set_text(title, &quot;Hello, HoloCubic!&quot;)
+lv_obj_set_style_text_font(title, LV_FONT_MONTSERRAT_20, 0)
+
+-- Canvas 像素动画（MatrixRain / ConwayLife 风格）
+local cv = lv_canvas_create(root, 320, 240, LV_IMG_CF_TRUE_COLOR)
+lv_canvas_fill_bg(cv, 0x000000, 255)
+lv_canvas_set_px_color(cv, 10, 20, 0x00FF88, 255)
+lv_canvas_draw_line(cv, 0, 0, 319, 239, 0x3DA9FC, 255, 2)
+
+-- 图片（NixieClock 风格）
+local img = lv_img_create(root)
+lv_img_set_src(img, &quot;S:/apps/NixieClock/assets/bg.png&quot;)
+lv_obj_center(img)</code></pre></div>
+<hr class="doc-rule">
+<h2 id="3-lv-常量-模拟器-160-个">3. <code>LV_*</code> 常量（模拟器 160 个）</h2>
+<div class="doc-table-wrap"><table class="doc-table"><thead><tr><th style="text-align:left">分组</th><th style="text-align:left">代表常量与值</th></tr></thead><tbody><tr><td style="text-align:left">对齐</td><td style="text-align:left"><code>LV_ALIGN_TOP_LEFT=0</code> … <code>LV_ALIGN_OUT_RIGHT_BOTTOM=20</code>；<code>LV_HOR_ALIGN_LEFT/CENTER/RIGHT</code>；<code>LV_VER_ALIGN_TOP/CENTER/BOTTOM</code></td></tr>
+<tr><td style="text-align:left">文本对齐 / 长文本</td><td style="text-align:left"><code>LV_TEXT_ALIGN_LEFT/CENTER/RIGHT/AUTO</code>；<code>LV_LABEL_LONG_WRAP/DOT/SCROLL/SCROLL_CIRCULAR/CLIP</code></td></tr>
+<tr><td style="text-align:left">Part / State</td><td style="text-align:left"><code>LV_PART_MAIN=0</code> …；<code>LV_STATE_DEFAULT/CHECKED/FOCUSED/EDITED/…/USER_4/ANY</code></td></tr>
+<tr><td style="text-align:left">Flag</td><td style="text-align:left"><code>LV_OBJ_FLAG_HIDDEN=1&lt;&lt;0</code>、<code>CLICKABLE=1&lt;&lt;1</code>、<code>SCROLLABLE=1&lt;&lt;5</code>、<code>FLOATING=1&lt;&lt;17</code> 等</td></tr>
+<tr><td style="text-align:left">边框 / 渐变方向</td><td style="text-align:left"><code>LV_BORDER_SIDE_NONE/TOP/BOTTOM/LEFT/RIGHT/FULL</code>；<code>LV_GRAD_DIR_NONE/VER/HOR</code></td></tr>
+<tr><td style="text-align:left">布局</td><td style="text-align:left"><code>LV_LAYOUT_NONE/FLEX/GRID</code>、<code>LV_FLEX_FLOW_ROW/COLUMN/…</code>、<code>LV_FLEX_ALIGN_*</code></td></tr>
+<tr><td style="text-align:left">渲染与图像</td><td style="text-align:left"><code>LV_BLEND_MODE_*</code>、<code>LV_IMG_CF_TRUE_COLOR/TRUE_COLOR_ALPHA/TRUE_COLOR_CHROMA_KEYED</code>、<code>LV_RADIUS_CIRCLE=0x7FFF</code>、<code>LV_SIZE_CONTENT=0x7FFF</code>、<code>LV_DPI_DEF=130</code></td></tr>
+<tr><td style="text-align:left">动画 / 屏切换</td><td style="text-align:left"><code>LV_ANIM_OFF/ON/REPEAT_INFINITE</code>、<code>LV_SCR_LOAD_ANIM_*</code>、<code>LV_EVENT_*</code></td></tr>
+<tr><td style="text-align:left">尺寸 / 滚动</td><td style="text-align:left"><code>LV_DIR_*</code>、<code>LV_SCROLL_SNAP_*</code></td></tr>
+<tr><td style="text-align:left">控件专用</td><td style="text-align:left"><code>LV_DROPDOWN_POS_LAST</code>、<code>LV_ROLLER_MODE_*</code>、<code>LV_TEXTAREA_CURSOR_LAST</code>、<code>LV_BTNMATRIX_*</code>、<code>LV_TABLE_*</code>、<code>LV_KEYBOARD_MODE_*</code> 等</td></tr>
+<tr><td style="text-align:left">字体 token（15）</td><td style="text-align:left"><code>LV_FONT_MONTSERRAT_8/10/12/14/16/20/24/28/36/40/46/48</code> + 3 个 <code>LV_FONT_BENCHMARK_*</code>（映射到 Pillow 像素字号）</td></tr>
+<tr><td style="text-align:left">符号（8）</td><td style="text-align:left"><code>LV_SYMBOL_OK/CLOSE/LEFT/RIGHT/UP/DOWN/HOME/WIFI</code> → Unicode 字符串</td></tr></tbody></table></div>
+<hr class="doc-rule">
+<h2 id="4-渲染管线-模拟器">4. 渲染管线（模拟器）</h2>
+<div class="code-card"><div class="code-head"><span>text</span><button class="code-copy" type="button">复制</button></div><pre><code>Lua App 调用 lv_*
+  → LVScene 对象树（LVObject: kind/pos/size/styles/table + canvases[id]=RGBA）
+  → emit_commands() 每帧遍历活动屏子树
+      rect   ← 背景/边框/radius/pad
+      line   ← lv_line_set_points
+      text   ← label / table 单元格
+      image  ← lv_img（PNG 缓存）与 lv_canvas（RGBA 缓冲）
+  → CommandBuffer → Renderer.apply() → PIL.Image 320×240 → PNG / stats() / pixel()</code></pre></div>
+<ul><li>保留式：每帧重新遍历整棵树生成命令，所以 <code>lv_label_set_text</code> 后无需手动 <code>lv_obj_invalidate()</code>。</li><li><code>Renderer.stats()</code> 返回 <code>size / frame_count / last_command_count / non_bg_pixels / unique_colors</code>。</li><li>背景 <code>BG_COLOR=0x101820</code>，文字默认 <code>0xEAF2FA</code> / 14 px，字体按 <code>FONT_CANDIDATES</code> 依次回退。</li></ul>
+<hr class="doc-rule">
+<h2 id="5-no-op-桩-模拟器-294-个">5. no-op 桩（模拟器 294 个）</h2>
+<p><code>LV_EXTRA_STUB_FUNCS</code> 声明 334 个名字：其中 40 个后来升级成真实实现（<code>lv_obj_set_align</code>、<code>lv_obj_center</code>、<code>lv_obj_set_width/height</code>、<code>lv_obj_add_flag/clear_flag</code>、<code>lv_obj_add_state/clear_state</code>、<code>lv_obj_clean</code>、<code>lv_obj_move_foreground</code>、<code>lv_obj_invalidate</code>、<code>lv_obj_get_x/y/width/height</code>、<code>lv_label_set_long_mode</code>、<code>lv_img_*</code>、<code>lv_table_*</code>、<code>lv_checkbox_*</code> 等），其余 294 个仍在册。</p>
+<div class="doc-table-wrap"><table class="doc-table"><thead><tr><th style="text-align:left">官方章节</th><th style="text-align:left">代表性桩函数</th><th style="text-align:left">桩返回值</th></tr></thead><tbody><tr><td style="text-align:left">Screen / Object / Event</td><td style="text-align:left"><code>lv_scr_load_anim</code>、<code>lv_layer_top</code>、<code>lv_obj_set_parent</code>、<code>lv_obj_get_child*</code>、<code>lv_obj_move_background</code>、<code>lv_obj_del_async</code>、<code>lv_obj_set_flex_flow</code>、<code>lv_obj_set_grid_cell</code>、<code>lv_event_send</code>、<code>lv_obj_add_event_cb</code></td><td style="text-align:left"><code>None</code> / <code>0</code> / <code>False</code></td></tr>
+<tr><td style="text-align:left">Style 共享对象</td><td style="text-align:left"><code>lv_obj_add_style</code>、<code>lv_style_init/reset</code>、<code>lv_style_set_*</code>（19 项）</td><td style="text-align:left"><code>None</code></td></tr>
+<tr><td style="text-align:left">其它控件</td><td style="text-align:left"><code>lv_btn_create</code>、<code>lv_checkbox_*</code>、<code>lv_dropdown_*</code>、<code>lv_btnmatrix_*</code>、<code>lv_textarea_*</code>、<code>lv_keyboard_*</code>、<code>lv_roller_*</code>、<code>lv_spinbox_*</code>、<code>lv_list_*</code>、<code>lv_menu_*</code>、<code>lv_switch_create</code>、<code>lv_tabview_*</code>、<code>lv_slider_*</code>、<code>lv_bar_*</code>、<code>lv_arc_*</code>、<code>lv_chart_*</code>、<code>lv_meter_*</code>、<code>lv_group_*</code>、<code>lv_gif_*</code>、<code>lv_calendar_*</code>、<code>lv_colorwheel_*</code>、<code>lv_led_*</code>、<code>lv_msgbox_*</code>、<code>lv_win_*</code></td><td style="text-align:left">创建类返回 <code>None</code>（不会得到有效 <code>obj_id</code>）；查询类按前缀返回 <code>0</code>/<code>False</code></td></tr>
+<tr><td style="text-align:left">动画 / 资源 / 快照</td><td style="text-align:left"><code>lv_anim_start</code>、<code>lv_anim_del</code>、<code>lv_anim_timeline_*</code>、<code>lv_anim_path_*</code>、<code>lv_snapshot_*</code>、<code>lv_canvas_draw_img/blur_hor/blur_ver</code>、<code>lv_canvas_transform</code></td><td style="text-align:left"><code>None</code> / <code>0</code>；<code>lv_anim_t</code> 返回表令牌</td></tr></tbody></table></div>
+<aside class="doc-callout"><div class="doc-callout-title">说明</div><p>桩函数统一由 <code>_stub_fn()</code> 生成，<code>__doc__</code> 以 <code>STUB:</code> 开头，便于自动化区分真实/桩。</p></aside>
+<hr class="doc-rule">
+<h2 id="6-固件侧绑定-hclvbindings-c-约-1300-行">6. 固件侧绑定 <code>hc_lv_bindings.c</code>（约 1300 行）</h2>
+<p>固件用<strong>整数句柄表</strong>把 Lua 的 <code>obj_id</code> 映射到真实 LVGL 对象，<code>hc_lv_register()</code> 返回自增 id，id 0 保留给 <code>lv_scr_act()</code>；每次 <code>hc_lua_register_lv_bindings()</code> 开头调用 <code>hc_lv_reset_handles()</code> 清空，避免热重载后悬垂。</p>
+<div class="doc-table-wrap"><table class="doc-table"><thead><tr><th style="text-align:left">模块</th><th style="text-align:left">实现方式</th></tr></thead><tbody><tr><td style="text-align:left">核心函数表（66 项 <code>hc_lv_core_funcs[]</code>）</td><td style="text-align:left"><code>lv_scr_act/load</code>、<code>lv_obj_create/del/clean/set_pos/x/y/size/width/height/align/center/set_hidden/add_flag/clear_flag/has_flag/add_state/clear_state/remove_style_all/move_foreground/invalidate/get_width/height/x/y</code>、<code>lv_label_create/set_text/long_mode/text_fmt</code>、<code>lv_line_create/set_points</code>、<code>lv_img_*</code>、<code>lv_canvas_*</code>、<code>lv_table_*</code>、<code>lv_font_load/free</code>、<code>lv_pct</code> 等</td></tr>
+<tr><td style="text-align:left">Style setter（63 项）</td><td style="text-align:left"><code>hc_style_prop_t</code> 枚举 + <code>hc_style_names[63]</code> + <code>hc_lv_set_style</code>（upvalue 传属性下标），注册名由 <code>snprintf(&quot;lv_obj_set_style_%s&quot;)</code> 拼出，与模拟器 <code>STYLE_PROPS</code> 一一对应</td></tr>
+<tr><td style="text-align:left">Canvas 缓冲</td><td style="text-align:left"><code>LV_CANVAS_BUF_SIZE_TRUE_COLOR(w,h)</code> 分配，优先 <code>heap_caps_malloc(..., MALLOC_CAP_SPIRAM)</code>，挂 <code>lv_canvas_set_buffer(..., LV_IMG_CF_TRUE_COLOR)</code>；卸载时释放</td></tr>
+<tr><td style="text-align:left">图片路径</td><td style="text-align:left"><code>lv_img_set_src</code> 把 <code>/sd/...</code> 改写为 <code>S:/...</code>，由 <code>LV_FS_STDIO</code> 的 <code>&#x27;S&#x27;</code> 盘符（<code>LV_FS_STDIO_PATH &quot;/sd&quot;</code>）读取真实文件；PNG 由 <code>LV_USE_LODEPNG</code> 解码</td></tr>
+<tr><td style="text-align:left">字体</td><td style="text-align:left"><code>hc_lv_font_from_value()</code>：数字 token → <code>lv_font_montserrat_*</code>（<code>lv_conf.h</code> 已开 28/36/40/46/48）；lightuserdata → 视为 <code>lv_font_t*</code>（来自 <code>lv_font_load</code> 的 <code>.bin</code>）</td></tr>
+<tr><td style="text-align:left">常量（118 条）</td><td style="text-align:left"><code>hc_lv_consts[]</code> 经 <code>hc_lv_set_consts()</code> 注入；<code>LV_FONT_MONTSERRAT_*</code> 另注册为整数 token</td></tr>
+<tr><td style="text-align:left">no-op 兜底（245 个）</td><td style="text-align:left"><code>hc_lv_noop_names[]</code> 注册为共享的 <code>hc_lv_noop</code>（返回 nil），保证官方 App 不因缺符号中断</td></tr></tbody></table></div>
+<p><code>lv_conf.h</code> 关键开关：<code>LV_FONT_MONTSERRAT_{28,36,40,46,48}=1</code>、<code>LV_FONT_FMT_TXT_LARGE=1</code>、<code>LV_USE_FONT_COMPRESSED=1</code>、<code>LV_USE_PNG=1</code>、<code>LV_USE_LODEPNG=1</code>、<code>LV_USE_FS_STDIO=1</code>、<code>LV_FS_STDIO_LETTER=&#x27;S&#x27;</code>、<code>LV_FS_STDIO_PATH=&quot;/sd&quot;</code>。</p>
+<p><strong>状态（2026-12-26 更新）</strong>：已在 QEMU 与真机（<code>build/</code>）双构建通过，并跑通官方 CyberAquarium（240×240 适配）；为支持官方 App 新增以下绑定（均在 <code>hc_lv_bindings.c</code>）：</p>
+<div class="doc-table-wrap"><table class="doc-table"><thead><tr><th style="text-align:left">新增绑定</th><th style="text-align:left">说明</th></tr></thead><tbody><tr><td style="text-align:left"><code>lv_canvas_draw_arc(canvas,x,y,r,a0,a1,color,opa,width)</code></td><td style="text-align:left">弧线绘制（鱼卵、气泡等）</td></tr>
+<tr><td style="text-align:left"><code>lv_canvas_draw_img(canvas,x,y,src,opts)</code></td><td style="text-align:left"><code>src</code> 支持 <code>{handle=}</code> / <code>{canvas_id=}</code> / 画布整数；<code>opts</code> 支持 <code>zoom/angle/pivot/antialias</code></td></tr>
+<tr><td style="text-align:left"><code>lv_canvas_transform(dst,src,angle,zoom,off_x,off_y,pivot_x,pivot_y,aa)</code></td><td style="text-align:left">委托 LVGL 内建 <code>lv_canvas_transform</code></td></tr>
+<tr><td style="text-align:left"><code>lv_canvas_blit_rgb565(canvas,x,y,w,h,data,opts)</code></td><td style="text-align:left">RGB565 原始像素块写入，支持 <code>full_rewrite/byte_order/offset</code>、chroma-key/alpha</td></tr>
+<tr><td style="text-align:left"><code>lv_img_load_bmp565(path)</code></td><td style="text-align:left">读取 16bpp BI_BITFIELDS (F800/07E0/001F) BMP，返回图像句柄，支持 bottom-up/行对齐</td></tr>
+<tr><td style="text-align:left"><code>lv_snapshot_take(obj,cf)</code> / <code>lv_snapshot_free(handle)</code> / <code>lv_img_free_handle(handle)</code></td><td style="text-align:left">图像句柄表（384 槽），把隐藏 canvas 快照为 <code>TRUE_COLOR_ALPHA</code> 精灵</td></tr>
+<tr><td style="text-align:left"><code>hc_lv_canvas_draw_text</code> 的 <code>dsc.font_handle</code></td><td style="text-align:left">支持 <code>lv_font_load</code> 返回的 <code>lv_font_t*</code> 句柄</td></tr></tbody></table></div>
+<p>画布缓冲按 <code>MALLOC_CAP_SPIRAM|8BIT</code> 分配（真机 8MB OPI PSRAM，QEMU 1.7MB 准 PSRAM），<code>lv_obj_del</code>/<code>lv_obj_clean</code> / VM 重置时统一释放；<code>lv_canvas_create</code> 后显式调用<code>lv_canvas_set_buffer()</code>。</p>
+<hr class="doc-rule">
+<h2 id="7-与官方-readmelvgl-md-的差异及-p1-计划">7. 与官方 <code>README_LVGL.md</code> 的差异及 P1 计划</h2>
+<div class="doc-table-wrap"><table class="doc-table"><thead><tr><th style="text-align:left">差异 / 缺口</th><th style="text-align:left">现状（模拟器 / 固件）</th><th style="text-align:left">计划</th></tr></thead><tbody><tr><td style="text-align:left">控件体系</td><td style="text-align:left">模拟器真实绘制 <code>obj/label/line/canvas/img/table</code>，其余控件为桩；固件全部转调真实 LVGL 8.3（控件本身可用，仅缺 Lua 侧绑定函数）</td><td style="text-align:left"><strong>P1</strong>：按官方 App 使用频次补绑 <code>btn/checkbox/dropdown/textarea/list/bar/slider/switch/tabview/chart</code></td></tr>
+<tr><td style="text-align:left">共享 <code>lv_style_t</code> 与 selector</td><td style="text-align:left">模拟器仅直写对象样式、忽略 selector；固件 setter 传入 <code>selector</code> 但只作用于 `LV_PART_MAIN</td><td style="text-align:left">LV_STATE_DEFAULT`</td><td><strong>P1</strong>：<code>lv_style_t()</code> + <code>lv_obj_add_style()</code> + part/state selector</td></tr>
+<tr><td style="text-align:left">布局与滚动</td><td style="text-align:left">flex/grid/scroll 为桩</td><td style="text-align:left"><strong>P1</strong>：透传 LVGL flex/grid；滚动容器按真机行为</td></tr>
+<tr><td style="text-align:left">事件回调</td><td style="text-align:left"><code>lv_obj_add_event_cb</code> 为桩，触摸点击不触发</td><td style="text-align:left"><strong>P1</strong>：把 LVGL 事件桥回 Lua，并接入 <code>key</code>/IMU</td></tr>
+<tr><td style="text-align:left">动画</td><td style="text-align:left"><code>lv_anim_*</code> 为桩，模拟器不跑补间（官方 App 靠周期重绘仍能渲出画面）；固件侧真机由 LVGL 动画引擎执行，但 Lua 绑定尚未接通</td><td style="text-align:left"><strong>P1</strong>：<code>lv_anim_t</code>/<code>lv_anim_start</code> 真实绑定（固件）+ 模拟器补间执行器</td></tr>
+<tr><td style="text-align:left">Canvas 高级绘制</td><td style="text-align:left"><code>lv_canvas_draw_img/blur_hor/blur_ver/transform</code> 为注册占位；<code>lv_img_set_zoom</code> 仅模拟器缩放、<code>angle</code> 不旋转</td><td style="text-align:left"><strong>P2</strong>：按需补齐</td></tr>
+<tr><td style="text-align:left">字体 <code>.bin</code></td><td style="text-align:left">模拟器按文件名推断字号用系统字体；固件走 LVGL <code>lv_font_load</code> 解析真实字形</td><td style="text-align:left">上板验证字体渲染与中文 cmap</td></tr>
+<tr><td style="text-align:left"><code>LV_*</code> 常量</td><td style="text-align:left">模拟器 160 个、固件 118 个，均覆盖官方 App 实际使用</td><td style="text-align:left"><strong>P1</strong>：由 LVGL 头文件批量导出求全</td></tr>
+<tr><td style="text-align:left">渲染后端</td><td style="text-align:left">模拟器 Pillow 文本（Windows <code>msyh.ttc</code>/<code>simhei.ttf</code>/<code>arial.ttf</code>，macOS <code>PingFang.ttc</code>，Linux <code>DejaVuSans.ttf</code>）</td><td style="text-align:left">固件 ST7789 320×240 + LVGL 位图字体；中文显示需做 cmap 覆盖检查</td></tr></tbody></table></div>
+<aside class="doc-callout"><div class="doc-callout-title">说明</div><p>边界声明：示例 App <code>hello</code> / <code>clock</code> 与官方 18 个 UI App 在模拟器可观测渲染；依赖 <code>btn</code>/<code>textarea</code> 等桩控件的第三方 App 可加载运行但不会画出对应控件。App 包规则见 <a href="APP-PACKAGE.html">APP-PACKAGE.md</a>，阶段目标见 <a href="ROADMAP.html">ROADMAP.md</a>。</p></aside></div>
+</article>
+<aside class="doc-toc" aria-label="本页目录"><h2>本页内容</h2><a href="#1-覆盖统计">1. 覆盖统计</a><a href="#2-真实实现的-lv-模拟器侧-124-个">2. 真实实现的 lv（模拟器侧，124 个）</a><a href="#2-1-screen-2" class="toc-sub">2.1 Screen（2）</a><a href="#2-2-object-创建-删除与几何-11" class="toc-sub">2.2 Object 创建、删除与几何（11）</a><a href="#2-3-label-与-line-5" class="toc-sub">2.3 Label 与 Line（5）</a><a href="#2-4-canvas-14-真实像素缓冲" class="toc-sub">2.4 Canvas（14）——真实像素缓冲</a><a href="#2-5-image-10-从-sd-读-png" class="toc-sub">2.5 Image（10）——从 /sd 读 PNG</a><a href="#2-6-table-9-真实单元格存储" class="toc-sub">2.6 Table（9）——真实单元格存储</a><a href="#2-7-font-3" class="toc-sub">2.7 Font（3）</a><a href="#2-8-style-setter-63" class="toc-sub">2.8 Style setter（63）</a><a href="#2-9-监控与工具-5" class="toc-sub">2.9 监控与工具（5）</a><a href="#2-10-真实调用示例" class="toc-sub">2.10 真实调用示例</a><a href="#3-lv-常量-模拟器-160-个">3. LV 常量（模拟器 160 个）</a><a href="#4-渲染管线-模拟器">4. 渲染管线（模拟器）</a><a href="#5-no-op-桩-模拟器-294-个">5. no-op 桩（模拟器 294 个）</a><a href="#6-固件侧绑定-hclvbindings-c-约-1300-行">6. 固件侧绑定 hclvbindings.c（约 1300 行）</a><a href="#7-与官方-readmelvgl-md-的差异及-p1-计划">7. 与官方 READMELVGL.md 的差异及 P1 计划</a></aside>
+</main>
+
+<footer class="docs-foot">
+  <div class="docs-foot-inner">
+    <span>实现状态以 <a href="STATUS.html">STATUS.md</a> 为准 · 页面由 <code>website/build_docs.py</code> 从主线 docs 生成</span>
+    <span><a href="index.html">全部文档</a> · <a href="../index.html#top">返回官网 ↗</a></span>
+  </div>
+</footer>
+
+<script src="../app.js"></script>
+<script src="docs.js"></script>
+</body>
+</html>
