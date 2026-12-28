@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="description" content="HoloCubic OS 工程文档 — 架构评审与分层路线图（iOS × 嵌入式）">
+<title>架构评审与分层路线图（iOS × 嵌入式） · HoloCubic OS 文档</title>
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="docs.css">
+</head>
+<body class="doc-page">
+<a class="skip" href="#main">跳到主要内容</a>
+<header class="nav" id="nav">
+  <div class="nav-inner">
+    <a class="nav-brand" href="../index.html#top" aria-label="返回 HoloCubic OS 官网">
+      <span class="brand-mark" aria-hidden="true"><span></span></span>
+      <span class="brand-name">HoloCubic OS</span>
+    </a>
+    <nav class="nav-links" aria-label="主导航">
+      <a href="../index.html#top">概览</a>
+      <a href="../index.html#display">显示</a>
+      <a href="../index.html#setup">配网</a>
+      <a href="../index.html#developers">开发者</a>
+      <a href="../index.html#specs">规格</a>
+      <a href="index.html">架构评审与分层路线图（iOS × 嵌入式）</a>
+    </nav>
+    <a class="nav-cta" href="../index.html#console">打开控制台 <span aria-hidden="true">↗</span></a>
+    <button class="nav-menu" id="nav-menu" aria-label="打开菜单" aria-expanded="false" aria-controls="mobile-menu">
+      <span></span><span></span>
+    </button>
+  </div>
+  <div class="mobile-menu" id="mobile-menu" hidden>
+    <a href="../index.html#top">概览</a>
+    <a href="../index.html#display">显示</a>
+    <a href="../index.html#setup">配网</a>
+    <a href="../index.html#developers">开发者</a>
+    <a href="../index.html#specs">规格</a>
+    <a href="index.html">架构评审与分层路线图（iOS × 嵌入式）</a>
+    <a href="../index.html#console">打开控制台</a>
+  </div>
+</header>
+
+<main id="main" class="doc-shell">
+<aside class="docs-side" aria-label="文档目录"><h2>工程文档</h2><div class="docs-group"><h3>当前状态</h3><ul><li><a href="STATUS.html">实现状态单一真源（STATUS）</a></li><li><a href="ROADMAP.html">阶段路线与验收标准</a></li><li><a href="ECOSYSTEM-VISION.html">HoloCubic OS — 生态级架构愿景</a></li></ul></div><div class="docs-group"><h3>架构与设计</h3><ul><li><a href="ARCHITECTURE.html">系统架构</a></li><li><a href="ARCHITECTURE-ROADMAP.html" class="is-active">架构评审与分层路线图（iOS × 嵌入式）</a></li><li><a href="APP-RESUME-DESIGN.html">应用实时恢复设计（App Resume）</a></li><li><a href="MULTI-BOARD-R16N8.html">多板适配与分辨率兼容层设计（ESP32-S3 R16N8 通用目标）</a></li><li><a href="REPOSITORY-LAYOUT.html">代码库目录结构</a></li></ul></div><div class="docs-group"><h3>开发与 API</h3><ul><li><a href="LUA-API.html">Lua API 覆盖清单（固件实现 · 对照 ClocTeck READMELUA.md）</a></li><li><a href="LVGL-API.html">LVGL API 支持清单</a></li><li><a href="APP-PACKAGE.html">App 包规范与生命周期</a></li><li><a href="COMPATIBILITY.html">官方 App 兼容性报告（ClocTeck Lua App）</a></li><li><a href="CLOCTECK-HTTP-COMPAT.html">ClocTeck HTTP 服务与网页端兼容（公开资料 + 实现状态）</a></li></ul></div><div class="docs-group"><h3>硬件与验证</h3><ul><li><a href="BRINGUP.html">微雪 ESP32-S3-LCD-1.3-C（带棱镜版）开箱烧录与 ClocTeck Lua App 指南</a></li><li><a href="QEMU-VERIFY.html">QEMU 硬件级模拟验证（esp32s3 + 虚拟 RGB 屏 + openeth）</a></li><li><a href="VIRTUAL-TARGET.html">虚拟目标板与闭环迭代工作流</a></li><li><a href="SIMULATOR-GUIDE.html">桌面模拟器使用指南</a></li><li><a href="REFERENCE-AUDIT.html">参考库横向审计：代码、架构分层与代码质量</a></li><li><a href="COMPLIANCE.html">许可合规说明</a></li><li><a href="APP-SWITCH-PERF.html">App 切换秒进：现象、根因与优化实测</a></li></ul></div><div class="docs-group"><h3>流程与规范</h3><ul><li><a href="WIFI-PROVISIONING-PLAN.html">新设备 Wi-Fi 配网闭环方案（已落地）</a></li><li><a href="COMPAT-CLEANUP-PLAN.html">兼容包袱清理方案（保留基线 vs 内部包袱）</a></li><li><a href="CONTRIBUTING.html">贡献与维护规范（开源标准）</a></li></ul></div></aside>
+<article class="docs-article">
+  <p class="doc-crumb"><a href="../index.html#top">HoloCubic OS</a><span>/</span><a href="index.html">文档</a><span>/</span>架构评审与分层路线图（iOS × 嵌入式）</p>
+  <p class="doc-kicker">工程文档 · 架构与设计</p>
+  <h1 class="doc-title">架构评审与分层路线图（iOS × 嵌入式）</h1>
+  <div class="doc-meta"><span class="pill">docs/ARCHITECTURE-ROADMAP.md</span><span class="pill">最后同步 2026-12-28</span><a href="index.html">全部文档 ↗</a></div>
+  <div class="doc-prose"><aside class="doc-callout"><div class="doc-callout-title">说明</div><p>最后同步：<strong>2026-12-28</strong>。实现状态以 <a href="STATUS.html"><code>STATUS.md</code></a> 为准；分层契约真源见 <code title="主线工程内文档，未在官网发布"><code>../CONTRACT.md</code></code> §4 与 <a href="ARCHITECTURE.html"><code>ARCHITECTURE.md</code></a> §2、§7。</p></aside>
+<h2 id="1-评审结论-6-0-10">1. 评审结论：6.0 / 10</h2>
+<p>对现有固件做「可长期迭代的 ESP32 上的 iOS」评审，综合得分 <strong>6.0 / 10</strong>：功能覆盖与真机闭环扎实（ClocTeck 超集 API、Wi-Fi 配网、LVGL 8.3、Cassowary 布局均已跑通），但架构债务使后续迭代成本偏高。</p>
+<ul><li><strong>加分项</strong>：单线程事件循环 + 延迟切换避免了跨任务进入 Lua/LVGL；<code>hc_board</code>/<code>hc_display</code>/<code>hc_layout</code> 已建立板级 profile、traits/safeArea 与 Auto Layout 基类；对外 <code>clocteck-superset-1</code> 保持兼容超集。</li><li><strong>扣分项</strong>：<code>hc_hal</code> 仍为横跨 L1/L2 的上帝组件，L3+ 处处直连；板级 profile 以编译期宏为主、缺少运行时描述符真源；顶层曾以全局 <code>-I</code> 把 <code>main/</code> 与组件头文件注入所有编译单元；<code>HC_QEMU</code> 分支散落在核心/HTTP/UI 层；版本号与 <code>api_level</code> 多处硬编码；Lua 模块注册分散在多个组件。</li><li><strong>结论</strong>：先做「边界门禁与真源收口」（S0/S1），再逐步拆分与上层迁移（S2–S5），不在功能迭代中一次性推倒重来。</li></ul>
+<h2 id="2-ios-概念到嵌入式的映射">2. iOS 概念到嵌入式的映射</h2>
+<div class="doc-table-wrap"><table class="doc-table"><thead><tr><th style="text-align:left">iOS 概念</th><th style="text-align:left">HoloCubic OS 落点</th><th style="text-align:left">工程价值</th></tr></thead><tbody><tr><td style="text-align:left">Device Profile</td><td style="text-align:left"><code>hc_board</code>（板型、尺寸、引脚、LCD 控制器、棱镜、IMU/fit 能力位）</td><td style="text-align:left">板级差异收敛到 L1，App 不接触寄存器</td></tr>
+<tr><td style="text-align:left">Trait Collection / 能力协商</td><td style="text-align:left"><code>hc_display_traits()</code>、<code>/api/traits</code>、<code>hc.traits()</code>、<code>hc.safe_area()</code></td><td style="text-align:left">同一 App 在 240×240 棱镜板与 320×240 板自适应</td></tr>
+<tr><td style="text-align:left">Point × scale / 坐标转换</td><td style="text-align:left"><code>hc_display_flush_mapped()</code>、<code>map_point()</code> / <code>unmap_point()</code></td><td style="text-align:left">逻辑画布与物理面板解耦，定点最近邻仅一行行缓冲</td></tr>
+<tr><td style="text-align:left">Auto Layout（Cassowary）</td><td style="text-align:left"><code>hc_layout</code>（MIT Amoeba 单文件求解器）、<code>layout.new/constraint/solve</code></td><td style="text-align:left">约束声明式布局，支持 <code>safe.*</code> 锚点与强度</td></tr>
+<tr><td style="text-align:left">Compatibility Mode</td><td style="text-align:left"><code>CONFIG_HC_DISPLAY_SCALE_DEMO</code></td><td style="text-align:left">未修改的 320×240 官方 App 以 0.75× 居中 letterbox 运行</td></tr>
+<tr><td style="text-align:left">App Lifecycle / 状态恢复</td><td style="text-align:left"><code>COLD → FROZEN → ACTIVE</code> + <code>app.on(&quot;pause&quot;/&quot;resume&quot;/&quot;restore&quot;)</code></td><td style="text-align:left">后台视图常驻，切回秒进（见 <a href="APP-RESUME-DESIGN.html"><code>APP-RESUME-DESIGN.md</code></a>）</td></tr>
+<tr><td style="text-align:left">沙箱与预算</td><td style="text-align:left">Lua 屏蔽 <code>os</code>/<code>io</code>/<code>package</code>、路径限 <code>/sd</code>、<code>LUA_MASKCOUNT</code> + 墙钟预算</td><td style="text-align:left">无 MMU 条件下的进程级替代约束</td></tr></tbody></table></div>
+<h2 id="3-目标-l0-l5-分层">3. 目标 L0–L5 分层</h2>
+<p>编号自底向上，取代旧版倒置的 L1.5/L2.5/L3.5/L6 表述。</p>
+<div class="code-card"><div class="code-head"><span>text</span><button class="code-copy" type="button">复制</button></div><pre><code>L5  接入与生态     main · hc_http · hc_dynapp(P2) · /sd/apps
+L4  应用框架       hc_appmgr · hc_lua / hc_lua_api(S5)
+L3  核心服务       hc_core · hc_layout · hc_input(后续)
+L2  图形与显示     hc_display · lvgl__lvgl
+L1  板级 BSP       hc_board · hc_bsp_*(S3) · hc_hal(过渡)
+L0  ESP-IDF        SoC 驱动 / FreeRTOS / FATFS / Wi-Fi / lwIP</code></pre></div>
+<p><strong>铁律</strong>：仅允许向下依赖（L5 → L4 → L3 → L2 → L1 → L0）；禁止 L1/L2 → L3+，禁止 <code>hc_display → hc_hal</code>，禁止组件 include <code>main/</code> 头，禁止顶层全局 <code>-I</code> 注入组件 include 目录；硬件事件上行一律经 <code>hc_core_event_post()</code>，由 <code>hc_appmgr_step()</code> 在主任务统一消费。</p>
+<h2 id="4-s0-s5-路线与当前进度">4. S0–S5 路线与当前进度</h2>
+<div class="doc-table-wrap"><table class="doc-table"><thead><tr><th style="text-align:left">阶段</th><th style="text-align:left">目标</th><th style="text-align:left">状态</th></tr></thead><tbody><tr><td style="text-align:left"><strong>S0 静态门禁</strong></td><td style="text-align:left"><code>tools/check_layers.py</code> 校验 HARD/SOFT 规则，登记 22 处 KNOWN 豁免与清理计划</td><td style="text-align:left">✅ 已完成（NEW 0 / KNOWN 22 / 失效 0，PASS）</td></tr>
+<tr><td style="text-align:left"><strong>S1 边界与真源收口</strong></td><td style="text-align:left">删顶层全局 <code>-I</code>，<code>LV_CONF_PATH</code> 显式绑定；<code>hc_lua</code> 补 <code>hc_board</code>/<code>hc_display</code> 显式 REQUIRES；<code>CONFIG_HC_LUA_BUDGET_MS</code> 替代核心/HTTP/UI 层 <code>HC_QEMU</code> 分支；<code>HC_VERSION</code>/<code>HC_API_LEVEL</code> 真源收敛到 <code>hc_core.h</code></td><td style="text-align:left">✅ 已完成（真机编译与验收通过）</td></tr>
+<tr><td style="text-align:left"><strong>S2 板级描述符真源</strong></td><td style="text-align:left">编译期 profile 宏收敛为运行时 <code>hc_board_desc_t</code> + 能力位；<code>main</code> 补显式 <code>PRIV_REQUIRES hc_board</code>；消除 profile 空转</td><td style="text-align:left">⏳ 待续</td></tr>
+<tr><td style="text-align:left"><strong>S3 拆分 <code>hc_hal</code> BSP 群</strong></td><td style="text-align:left">拆为 <code>hc_bsp_display</code>/<code>input</code>/<code>wifi</code>/<code>storage</code>/<code>led</code>，L3+ 不再整体依赖 <code>hc_hal</code>，清零 <code>KNOWN-01</code>（18 处）</td><td style="text-align:left">⏳ 待续</td></tr>
+<tr><td style="text-align:left"><strong>S4 策略层上移</strong></td><td style="text-align:left">把残留在 HAL/入口的显示与输入策略上移到 L2/L3，收敛层级倒置</td><td style="text-align:left">⏳ 待续</td></tr>
+<tr><td style="text-align:left"><strong>S5 统一 Lua 注册中心</strong></td><td style="text-align:left">抽出 <code>hc_lua_api</code> 收敛各组件模块注册与版本上报，消除 <code>hc_layout → espressif__lua</code>（<code>KNOWN-02</code>），清零 <code>KNOWN-03</code></td><td style="text-align:left">⏳ 待续</td></tr></tbody></table></div>
+<p><strong>当前豁免明细</strong>：<code>KNOWN-01</code> 18 处（<code>hc_hal</code> 上帝组件 → S3）；<code>KNOWN-02</code> 2 处（<code>hc_layout</code> 直连 Lua 库与版本真源 → S5 + CMake 补 <code>hc_core</code>）；<code>KNOWN-03</code> 2 处（<code>main</code> 能力位未显式 <code>PRIV_REQUIRES</code> → S2/S3）。门禁命令：<code>python3 tools/check_layers.py --show-known</code>；豁免清零后用 <code>--strict</code> 收紧 CI。</p>
+<aside class="doc-callout"><div class="doc-callout-title">说明</div><p>S0/S1 只完成静态边界、配置与真源收口，<strong>不等于分层重构完成</strong>；<code>hc_hal</code> 上帝组件与板级 profile 空转仍需 S2–S5 解决。</p></aside>
+<h2 id="5-实施顺序建议">5. 实施顺序建议</h2>
+<ol><li>先 S2 消除板级宏散落，让 S3 的 BSP 拆分有稳定描述符可依。</li><li>S3 按「显示 → 输入 → Wi-Fi → 存储 → LED」逐块剥离 <code>hc_hal</code>，每块跑一次 <code>check_layers.py</code> 与真机回归。</li><li>S4 与 S5 可并行评估：前者处理策略归属，后者统一 Lua 注册并顺带解决 <code>hc_layout</code> 的 CMake 目标级 include 补丁。</li><li>全程保持 <code>CONTRACT.md</code> 公开契约与 <code>clocteck-superset-1</code> 对外值不变；验收以真机 LAN 为准，不使用 Python 模拟器。</li></ol></div>
+</article>
+<aside class="doc-toc" aria-label="本页目录"><h2>本页内容</h2><a href="#1-评审结论-6-0-10">1. 评审结论：6.0 / 10</a><a href="#2-ios-概念到嵌入式的映射">2. iOS 概念到嵌入式的映射</a><a href="#3-目标-l0-l5-分层">3. 目标 L0–L5 分层</a><a href="#4-s0-s5-路线与当前进度">4. S0–S5 路线与当前进度</a><a href="#5-实施顺序建议">5. 实施顺序建议</a></aside>
+</main>
+
+<footer class="docs-foot">
+  <div class="docs-foot-inner">
+    <span>实现状态以 <a href="STATUS.html">STATUS.md</a> 为准 · 页面由 <code>website/build_docs.py</code> 从主线 docs 生成</span>
+    <span><a href="index.html">全部文档</a> · <a href="../index.html#top">返回官网 ↗</a></span>
+  </div>
+</footer>
+
+<script src="../app.js"></script>
+<script src="docs.js"></script>
+</body>
+</html>

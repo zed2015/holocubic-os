@@ -1,7 +1,7 @@
 # 实现状态单一真源（STATUS）
 
 > **维护铁律**：任何代码、后台、交互、配置或 App 改动后，必须在同一轮同步更新本文件与对应专题文档，不等用户询问。规范见 [`CONTRIBUTING.md`](CONTRIBUTING.md)。
-> 最后同步：**2026-12-28**（iOS 式分层架构落地：`hc_board` 板级 profile + `hc_display` 逻辑/物理缩放与 safeArea + `hc_layout` Cassowary 约束求解器 + `hc`/`layout` Lua 超集 API，QEMU 240×240 直通与 320×240 letterbox 双模式实测通过；本轮修复 launcher 配网回归、固化输入默认值、新增 `HC_WIFI_STATE_REPROVISION`、修复 App「管理」按钮全灰，并上线官网文档阅读页；**真机验收完成**，LAN `192.168.1.10`；**用户澄清后已将倾斜默认恢复为板子原值 20/20/20/20, exit 10, home 20, guard 10，不再保留旧调优默认兼容分支**，详见 §2、§7）
+> 最后同步：**2026-12-28**（本轮最终收尾：条目 1 兼容包袱清理、条目 2 分层门禁 S0+S1、条目 3+4 原子切屏/视图常驻/VM 冻结恢复与天气异步渐进渲染，**真机编译烧录与 LAN 验收全部通过**，详见 §7 最新条目与 §9；此前 iOS 式分层架构落地：`hc_board` 板级 profile + `hc_display` 逻辑/物理缩放与 safeArea + `hc_layout` Cassowary 约束求解器 + `hc`/`layout` Lua 超集 API，QEMU 240×240 直通与 320×240 letterbox 双模式实测通过；本轮修复 launcher 配网回归、固化输入默认值、新增 `HC_WIFI_STATE_REPROVISION`、修复 App「管理」按钮全灰，并上线官网文档阅读页；**真机验收完成**，LAN `192.168.1.10`；**用户澄清后已将倾斜默认恢复为板子原值 20/20/20/20, exit 10, home 20, guard 10，不再保留旧调优默认兼容分支**，详见 §2、§7）
 
 ---
 
@@ -114,6 +114,7 @@ App 列表操作列固定三列「**启动 | 退出 | 管理**」，管理在第
 
 ## 7. 变更记录（最新在前）
 
+- **2026-12-28 · 本轮最终收尾（4 条实现 + 真机验收 + 方案归档）**：条目 1 `c427918` 清理内部兼容包袱；条目 2 `c09c9bd` 分层门禁 S0/S1、全局 `-I` 收回与版本/Kconfig 真源；条目 3+4 `b60d3fc` 原子切屏、视图常驻、VM 冻结恢复与天气异步渐进渲染。修复 3 处编译问题（`LV_CONF_PATH` 多余引号、`hc_layout.c` 的 `HC_API_VERSION` 残留、`hc_lua.c` 的 `PRIu32` 格式与 `hc_lua_vm_token()` 访问器）。限并发编译 exit 0，app `0x23cd10`（44% 空闲）；CH343P 节流烧录 180.3 s `Hash of data verified`；LAN `192.168.1.10` 验收 ①–⑥ 全通过，无长黑屏。归档 4 份方案并同步官网，详见 §9。
 - **2026-12-28 · 用户澄清：倾斜默认恢复板子原值（覆盖开发，不做旧默认兼容）**：
   1. 用户明确澄清「产品仍在打磨阶段，很多东西不需要向后兼容，可以直接覆盖开发」，要求固件默认倾斜角度改回板子原值：`fwd=20° back=20° left=20° right=20° exit=10° home=20° guard=10°`、`home_long_ms=2500`、`flip=true`、`tap_g=0.25`、`tap_count=2`、`profile=home`，直接覆盖上一轮固化的 25/35/30/30/14/40/15。
   2. `firmware/components/hc_hal/include/hc_hal.h` 直接覆盖 `HC_INPUT_*_DEFAULT_*` 单一真源及结构体注释；`hc_hal.c` 的 `HC_TILT_*_DEFAULT_*` 兼容宏与静态输入默认初始化、`hc_hal_input_config_reset()` 均引用该单一真源，保留 `flip` NVS 校准键优先与 `reset=1` 不清 `flip` 的既有行为；`firmware/main/hc_event.c` 注释中默认 40°/15° 同步改为 20°/10°（事件逻辑不变）。
@@ -159,3 +160,43 @@ App 列表操作列固定三列「**启动 | 退出 | 管理**」，管理在第
   4. `#setup-details` 渐进披露：状态机与失败恢复、手机向导 / SmartConfig / mDNS、重新配网与 AP 常开、HTTP 接口一览（原生 `<details>` 手风琴，链接 `docs/WIFI-PROVISIONING-PLAN.md`）。
 - **文档阅读层（2026-12-28）**：新增 `website/build_docs.py` 静态生成器，将主线 `docs/*.md` 渲染为 Apple 官网风格阅读页 `website/docs/*.html`（侧栏、目录、代码卡片、表格，无外部 CDN，入口 `website/docs/index.html`）；官网所有文档入口改 `.html`，并同步 2026-12-28 iOS 式分层架构与 `clocteck-superset-1` 状态。
 - **发布**：公开仓库 `zed2015/holocubic-os` 的 main/root，根目录含 `CNAME=holocubic.zcwxt.com`、`.nojekyll` 及 `docs/*.md` 镜像；主线私仓 `zed2015/holocubic-os-fw` 保留同源 `website/`。本轮文档阅读页发布提交 `d28a579`，`holocubic.zcwxt.com` 复核 200。
+
+---
+
+## 9. 本轮最终收尾（2026-12-28，真机验收通过）
+
+### 9.1 四条实现与提交
+
+| 条目 | 主线提交 | 内容 | 状态 |
+|---|---|---|---|
+| 1 兼容包袱清理 | `c427918` | `hc_hal.c/h` 删 `HC_TILT_*` 别名与 `hc_hal_switch_nvs_clear()`、`hc_board.c` 删未用宏、`firmware/README.md` 刷新、删未跟踪残留 `firmware/sdkconfig.old` | ✅ |
+| 2 架构分层 S0+S1 | `c09c9bd` | 新增 `tools/check_layers.py` 与 `hc_core/Kconfig`、删顶层全局 `-I`、补显式 REQUIRES、`HC_VERSION`/`HC_API_LEVEL`/`CONFIG_HC_LUA_BUDGET_MS` 真源、`HC_QEMU` 收敛、`docs/ARCHITECTURE.md` 与 `CONTRACT.md` 更新；`hc_lua_bindings.c` 版本真源引用随条目 3+4 的 `hc_lua` 整目录提交一并落地 | ✅ |
+| 3+4 秒进与实时恢复 | `b60d3fc` | `hc_appmgr`/`hc_lua`/`hc_lv_bindings`/`lv_conf.h` 实现 P0 原子切屏、P1 视图常驻+owner 句柄隔离、P2 VM 冻结/恢复+LRU+`app.on("pause"/"resume"/"restore")`；天气骨架首帧+渐进 PNG+异步 `http.get`；`hc_qemu_apps.c` 重生成 | ✅ |
+| 收尾归档 | 见 §8 与本节同步提交 | 4 份调研方案归档、文档更新、官网阅读页重建与公开仓同步 | ✅ |
+
+编译修复项（在已授权文件范围内）：`firmware/CMakeLists.txt` 的 `LV_CONF_PATH` 去掉多余 C 引号；`hc_layout.c` 的 `hc_l_version()` 改用 `HC_VERSION`；`hc_lua.c` 补 `<inttypes.h>` 与 `PRIu32` 格式并新增 `hc_lua_vm_token()` 供 `hc_appmgr.c` 跨组件读取 owner token。静态门禁 `python3 tools/check_layers.py`：NEW 0 / KNOWN 22 / 失效 0，PASS。
+
+### 9.2 编译与烧录
+
+- `CMAKE_BUILD_PARALLEL_LEVEL=4 idf.py -B build build` exit 0；app `0x23cd10`（44% 分区空闲）；关键 warning：`hc_appmgr.c` `-Wformat-truncation`、`hc_lua_bindings.c` deprecated `sntp_*`、`hc_launcher.c` 两处 `-Wunused-function`（QEMU 分支专用函数）。
+- CH343P 节流烧录（`/tmp/slow_flash.py 128 0.012 0.3`，115200 bps）180.3 s，`Wrote 2346256 bytes`，`Hash of data verified`，`Hard resetting via RTS pin...`。
+
+### 9.3 真机验收（LAN `192.168.1.10`，`curl --noproxy 192.168.1.10`）
+
+| 项 | 结果 |
+|---|---|
+| ① `/api/info` | `version="1.0.0-holocubic-os"`、`api_level="clocteck-superset-1"`、`board="waveshare-lcd13-prism"`、`logic/phys=240x240`、`apps=8`、`foreground="2048"`（初始）、`last_error=""`、`heap_internal=24074`、`heap_psram=7930040` |
+| ② `/api/input` | `fwd/back/left/right=20/20/20/20`、`exit=10`、`enter=20`、`home=20`、`guard=10`、`home_long_ms=2500`、`flip=true`、`tap_g=0.25`、`tap_count=2`、`imu_available=true` |
+| ③ `/api/webui` / `?id=weather` | 无参 `webui_apps:["CyberAquarium","weather"]`、`live_apps:[]`；`?id=weather` 初始 `allow_webui:true, live:false`，天气前台时 `live:true`、4 条路由、`/weather/` 返回 200（5746 B） |
+| ④ App 切换秒进 | 冷启 launcher→weather：首采样 **0.265 s** 即非黑（0 个纯黑采样；上一轮基线黑屏 ~2.9 s）、1.139 s 渐进补齐、3.756 s 稳态（111703 非零；上一轮满屏 ~4.9 s）；视觉复核骨架约 0.95 s 抓拍完成、完整天气 `5.3°/Mainly Clear/68%/5.0 km/h` 约 2.2 s 呈现。A→B→A：`clock→weather` 0.235 s 首变帧 / 0.476–0.589 s 满屏，`weather→hello` 0.616 s 显示 hello；PSRAM 稳定约 7.15–7.24 MB（恢复 0 增量，未触发 1.5 MB LRU 淘汰）；串口 `frozen`/`restored ... from frozen cache` 同刻完成 |
+| ⑤ 天气首帧与异步 HTTP | 首帧为 4×4 灰色骨架，PNG 渐进补齐；异步 `http.get` 期间 `/api/screenshot` 持续 ~4–5 Hz 响应、无 5 s 主线程阻塞、`last_error=""` |
+| ⑥ 串口启动日志 | `hc_hal: display ready logic 240x240 -> phys 240x240 ...`（1511 ms）与 `hc_event: event source adapter ready (profile=home, fwd/back/left/right=20/20/20/20 deg, exit=10, home=20/guard=10 deg, home_long=2500ms, flip=true, tap=0.25x2)`（5006 ms）均存在 |
+
+既存非本轮异常（如实记录）：`sdmmc_card_init failed (0x107)`、`rescan: 8 apps, 1 errors`、`font load failed`；内置 launcher 冻结槽因 `info.id` 为空显示 `frozen  (cached=1)` 并占 1 槽。全程未切换 Mac Wi-Fi、未连 SoftAP、未用 Python 模拟器。
+
+### 9.4 归档方案文档
+
+- [`ARCHITECTURE-ROADMAP.md`](ARCHITECTURE-ROADMAP.md)：6.0/10 评审结论、iOS×嵌入式映射、L0–L5 目标分层、S0–S5 路线（S0/S1 已完成，S2–S5 待续）。
+- [`COMPAT-CLEANUP-PLAN.md`](COMPAT-CLEANUP-PLAN.md)：保留基线 vs 内部包袱清单与批次。
+- [`APP-SWITCH-PERF.md`](APP-SWITCH-PERF.md)：现象、根因、新旧实测基线与 P0–P2 优化。
+- [`APP-RESUME-DESIGN.md`](APP-RESUME-DESIGN.md)：四方案对比、混合分层推荐、状态机/API/内存预算/风险。

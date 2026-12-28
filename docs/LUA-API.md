@@ -113,6 +113,22 @@ ClocTeck 原模块名与签名全部不变；新增全局 `hc` 与 `layout` 构�
 
 示例见 `sim/sd/apps/AdaptiveLayout/main.lua`：底层求解 `b = a + 5 = 15.0`，高层把 `header/footer/hero` 绑定到 `safe.*`；在 QEMU 240×240 与 320×240 逻辑缩放两档均通过。
 
+### `app` 生命周期超集钩子与恢复字段（2026-12-28 新增）
+
+ClocTeck 原有 `app.list()` / `app.current()` / `app.route_base()` / `APP.stop(reason)` 语义不变，仅追加字段与可选钩子：
+
+| API | 说明 |
+|---|---|
+| `app.on("pause", fn)` | 前台即将冻结（切走或 HOME 长按退到图标界面）时调用；适合停止动画、记录时间戳。之后 VM 与私有视图常驻 PSRAM，不调度、不派发事件与异步回调 |
+| `app.on("restore", fn)` | 从 FROZEN 缓存恢复且已原子切回视图时调用；适合条件刷新（如天气仅在缓存过期时异步请求） |
+| `app.on("resume", fn)` | 恢复后继续调度时调用，位于 `restore` 之后 |
+| `app.list()` / `app.current()` 的 `cached` | bool：该 App 是否存在 FROZEN 实例可秒恢复 |
+| `app.list()` / `app.current()` 的 `frozen` | bool：该 App 当前是否处于冻结态 |
+
+- 三钩子均为可选超集，老 App 不实现时固件状态机照常工作；真正销毁（LRU 淘汰 / 服务停止 / 退出）仍调用 `APP.stop("exit")`。
+- 异步 `http.get(url, {timeout=5000}, cb)` 等回调按 VM owner token 路由：冻结期间暂存队列，恢复后再投递，不跨 App 误投。
+- 设计与实测见 [`APP-RESUME-DESIGN.md`](APP-RESUME-DESIGN.md) 与 [`APP-SWITCH-PERF.md`](APP-SWITCH-PERF.md)。
+
 ## 8. 历史模拟器说明
 
 早期 Python 桌面模拟器（`sim/lua_api.py` 中的 `STUB = true` 模块）已弃用，其 `test_e2e.py` 与 `selftest` 断言仅对应历史代码，**不再代表固件状态**；固件/App 验收一律走 QEMU 或真机（见 [`CONTRIBUTING.md`](CONTRIBUTING.md) §5）。

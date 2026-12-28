@@ -56,7 +56,7 @@
 | `/api/system/fs/mkdir` / `rename`（兼容 `path/new_path`） / `remove` / `rmdir`（仅空目录） | `hc_http.c` | ✅ |
 | `GET/POST /audio/api/settings`（`?volume=0..100`，NVS `"hc_audio"/"volume"`） | `hc_http.c` + `hc_lua_bindings.c` | ✅ 2026-12-27 |
 | `GET /api/webui`：原有 `ok/foreground/routes` 保留；2026-12-28 向后兼容扩展 `webui_apps`/`live_apps` 与 `?id=<app>` 查询（见 §3.1） | `hc_http_lua.c` + `hc_http.c` | ✅ 2026-12-27 新增，2026-12-28 扩展 |
-| 内置网页控制台 `GET /`、`GET /devtools/`，`/codeeditor/` → 302 `/devtools/`；**不含 `/admin/*` 假后台**，App 列表直达 `/<app-id>/`；手机端适配（ClocTeck DevTools 浅色触控规范）；2026-12-28 修复「管理」按钮全灰并支持自动启动后直达 | `hc_http/web/index.html` + `tools/gen_http_web.py` 内嵌 | ✅ 固件已实现，真机验收进行中 |
+| 内置网页控制台 `GET /`、`GET /devtools/`，`/codeeditor/` → 302 `/devtools/`；**不含 `/admin/*` 假后台**，App 列表直达 `/<app-id>/`；手机端适配（ClocTeck DevTools 浅色触控规范）；2026-12-28 修复「管理」按钮全灰并支持自动启动后直达 | `hc_http/web/index.html` + `tools/gen_http_web.py` 内嵌 | ✅ 真机验收通过（2026-12-28） |
 | 旧管理接口 `/api/apps`、`/api/launch`(`/launch`)、`/api/stop`、`/api/rescan`(`/rescan`)、`/api/info`(`/info`) | `hc_http.c` | ✅ 保留 |
 | 真机抓图 `GET /api/screenshot`：返回 240×240 16bpp BMP565（`BI_BITFIELDS`，由 LVGL flush 旁路维护 PSRAM 影子帧缓冲，逐区域累积以支持局部刷新；QEMU 直读 VRAM） | `hc_http.c` + `hc_hal.c` | ✅ 本固件扩展，用于无回读通道的 ST7789V2 屏幕调试 |
 | 调屏 `GET /api/panel[?madctl=0x88&yoff=80&inv=1]`：运行时改 ST7789 MADCTL / 行偏移 / 反色，返回当前参数 | `hc_http.c` + `hc_hal.c` | ✅ 本固件扩展，棱镜/无棱镜对屏无需重烧 |
@@ -82,6 +82,13 @@
 | `sjson.decode` 递归下降 JSON 解析（含 `\uXXXX`/转义/数组/对象/浮点） | `hc_lua_bindings.c` | ✅ 2026-12-26（官方 App POST `/feed`、`/settings` 依赖） |
 
 **生态闭环实测（QEMU + `open_eth`，`hostfwd tcp::8080-:80`）**：官方 `CyberAquarium`（v1.3.36，240×240 适配）启动后注册 14 条 `/CyberAquarium/...` 路由；`GET /CyberAquarium/` 返回控制页、`GET /CyberAquarium/state` 返回帧数/FPS/鱼数/token、`POST /CyberAquarium/feed` 校验 token 后 `feeds+1/food+2`、`POST /CyberAquarium/settings` 切换 style 1↔4 并写 `settings.*.json`；固件原生 `/devtools/`、`/api/info`、`/api/apps`、`/api/system/fs/*` 同时可用。
+
+### 3.2 本轮契约复核（2026-12-28，无 HTTP 契约变更）
+
+- `/api/info` 的 `version="1.0.0-holocubic-os"`、`api_level="clocteck-superset-1"` 改由 `hc_core.h` 的 `HC_VERSION` / `HC_API_LEVEL` 单一真源拼装，**对外值不变**；`/api/traits` 同步复用 `HC_API_LEVEL`。
+- `GET /api/imu` 与 launcher 配网屏的 QEMU 分支改用 `hc_board` 能力位，响应结构不变。
+- `POST /api/launch?id=<app>` 路由与返回不变；内部前台切换由「停止旧 App 并刷黑」改为「冻结旧 App + 原子切屏」，切回 FROZEN 实例秒恢复（见 [`APP-RESUME-DESIGN.md`](APP-RESUME-DESIGN.md)）。
+- 真机复核：`/api/info` `last_error=""`；`/api/webui` 与 `?id=weather` 在天气前台时 `live=true`、`/weather/` 200；天气 App 改异步 `http.get` 后，HTTP 抓取期间 `/api/screenshot` 持续响应无阻塞。
 
 ### 未实现（下一步）
 
