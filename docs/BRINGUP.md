@@ -50,29 +50,29 @@ ClocTeck 官方硬件输入（`clocteck.com/pages/holocubic`、`holocubic-apps/R
 
 | ClocTeck 输入 | 微雪板等效动作（默认 `home` 模式） | 产出事件 |
 | --- | --- | --- |
-| HOME 短按 | 纯正前倾 `roll > +40°` 且 `\|pitch\| < 15°` 后回正；或水平时 1.5 s 内轻敲板子 2 下 | `key.HOME` START + SHORT |
+| HOME 短按 | 纯正前倾 `roll > +20°` 且 `\|pitch\| < 10°` 后回正；或水平时 1.5 s 内轻敲板子 2 下 | `key.HOME` START + SHORT |
 | HOME 长按 | 纯正前倾保持 ≥2500 ms（默认，`/api/input?long_ms` 可调 500–10000） | `key.HOME` LONG_START / LONG_REPEAT / LONG_END → 退回图标选择界面（定位当前 App 图标） |
-| LEFT / RIGHT | 左倾 `pitch > +30°` / 右倾 `pitch < -30°`（14° 滞回） | `key.LEFT` / `key.RIGHT` 完整序列 |
-| UP | 前左对角（前倾 >25° + 左倾 >30°） | `key.UP` 完整序列 |
-| DOWN | 后倾 `roll < -35°` | `key.DOWN` 完整序列 |
+| LEFT / RIGHT | 左倾 `pitch > +20°` / 右倾 `pitch < -20°`（10° 滞回） | `key.LEFT` / `key.RIGHT` 完整序列 |
+| UP | 前左对角（前倾 >20° + 左倾 >20°） | `key.UP` 完整序列 |
+| DOWN | 后倾 `roll < -20°` | `key.DOWN` 完整序列 |
 | 摇一摇 / 后倾 2.5 s | 物理摇晃 / 后倾保持 2.5 s | 原生 `app.on("imu")`、`imu.raw()`（鱼缸投食 / 切钓鱼模式） |
 
-**分方向阈值 + HOME 专用角**：真机调优默认已固化为 `firmware/components/hc_hal/include/hc_hal.h` 的 `HC_INPUT_*_DEFAULT_*` 单一真源（新设备 / 清除 NVS `"hc_input"` 时生效，已存 NVS 值仍优先覆盖；`hc_hal.c` 旧 `HC_TILT_*` 宏仅保留兼容别名）：
+**分方向阈值 + HOME 专用角**：板子原值默认已固化为 `firmware/components/hc_hal/include/hc_hal.h` 的 `HC_INPUT_*_DEFAULT_*` 单一真源（**2026-12-28 用户澄清：产品仍在打磨阶段，直接覆盖开发，不再保留上一轮 25/35/30/30/14/40/15 的旧默认兼容分支**；新设备 / 清除 NVS `"hc_input"` 时生效，已存 NVS 角度键仍优先覆盖，`flip` 以 NVS 校准键优先且 `reset=1` 不清 `flip`；`hc_hal.c` 旧 `HC_TILT_*` 宏仅保留兼容别名）：
 
 | 参数 | 编译默认宏 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `profile` | —（代码默认 `HC_INPUT_PROFILE_HOME`） | `home` | 前倾=HOME、左/右倾=LEFT/RIGHT、后倾=DOWN、前左对角=UP |
-| `fwd` | `HC_INPUT_FWD_DEFAULT_DEG` | `25°` | 前倾 / UP 对角进入角（各方向进入角 12–85° 可调） |
-| `back` | `HC_INPUT_BACK_DEFAULT_DEG` | `35°` | 后倾 DOWN 进入角 |
-| `left` / `right` | `HC_INPUT_LEFT_DEFAULT_DEG` / `HC_INPUT_RIGHT_DEFAULT_DEG` | `30°` / `30°` | 左 / 右倾进入角 |
-| `exit` | `HC_INPUT_EXIT_DEFAULT_DEG` | `14°` | 回正滞回，自动保证低于最小进入角至少 4° |
-| `home` | `HC_INPUT_HOME_DEFAULT_DEG` | `40°` | HOME 键专用前倾角（20–85°） |
-| `guard` | `HC_INPUT_GUARD_DEFAULT_DEG` | `15°` | 左右倾抗误触门限（5–45°，`\|pitch\|` 达此角即抑制 HOME） |
+| `fwd` | `HC_INPUT_FWD_DEFAULT_DEG` | `20°` | 前倾 / UP 对角进入角（各方向进入角 12–85° 可调） |
+| `back` | `HC_INPUT_BACK_DEFAULT_DEG` | `20°` | 后倾 DOWN 进入角 |
+| `left` / `right` | `HC_INPUT_LEFT_DEFAULT_DEG` / `HC_INPUT_RIGHT_DEFAULT_DEG` | `20°` / `20°` | 左 / 右倾进入角 |
+| `exit` | `HC_INPUT_EXIT_DEFAULT_DEG` | `10°` | 回正滞回，自动保证低于最小进入角至少 4° |
+| `home` | `HC_INPUT_HOME_DEFAULT_DEG` | `20°` | HOME 键专用前倾角（20–85°） |
+| `guard` | `HC_INPUT_GUARD_DEFAULT_DEG` | `10°` | 左右倾抗误触门限（5–45°，`\|pitch\|` 达此角即抑制 HOME） |
 | `home_long_ms` | `HC_INPUT_HOME_LONG_DEFAULT_MS` | `2500 ms` | 前倾保持触发 HOME 长按退出 |
 | `tap_g` / `tap_count` | `HC_INPUT_TAP_G_DEFAULT` / `HC_INPUT_TAP_COUNT_DEFAULT` | `0.25 g` / `2` | 1.5 s 内轻敲 2 下合成 HOME 短按 |
 | `flip` | `HC_INPUT_FLIP_DEFAULT` | `true` | 仅取反 roll 使前倾为正，pitch 保持左倾为正 |
 
-这样左右摇选图标带出的前倾分量不会误触发 HOME 短按直接启动 App；想让 HOME 更灵敏可把 `home` 调低（如 30°）。倾斜超过回正角期间不识别敲击，避免摇动误投食。固件后台「系统 → ClocTeck 输入等效层」提供七个角度输入框与「保存阈值 / 恢复默认」按钮，也可通过 `GET/POST /api/input?fwd=&back=&left=&right=&exit=&home=&guard=`（或 `*_deg`）设置；`enter=` 作为兼容参数一次设置四个方向，`reset=1` 恢复默认。所有阈值与长按/敲击参数写入 NVS `"hc_input"`，重启保留。
+这样左右摇选图标带出的前倾分量不会误触发 HOME 短按直接启动 App；想让 HOME 更保守可把 `home` 调高（如 30°）。倾斜超过回正角期间不识别敲击，避免摇动误投食。固件后台「系统 → ClocTeck 输入等效层」提供七个角度输入框与「保存阈值 / 恢复默认」按钮，也可通过 `GET/POST /api/input?fwd=&back=&left=&right=&exit=&home=&guard=`（或 `*_deg`）设置；`enter=` 作为兼容参数一次设置四个方向，`reset=1` 恢复默认。所有阈值与长按/敲击参数写入 NVS `"hc_input"`，重启保留。
 
 **方向约定**：`flip` 只修正微雪板 QMI8658 前后轴（`roll` 前倾为正），`pitch` 保持左倾为正，与官方 CyberAquarium 的水面倾角、主页面左右选 App 一致；NVS `"hc_input"/"flip"` 持久化。
 **轻敲投食**：`hc_event.c` 在 50 Hz 采样中检测 20 ms 加速度突变，仅在板子接近水平（`|roll|,|pitch| <= exit_deg`）时，1.5 s 内累计 `tap_count` 次（默认 2，`tap_g=0.25g`）就合成一次 HOME 短按；官方 CyberAquarium 已本地补丁为「观赏模式 HOME 短=投食，钓鱼模式 HOME 短=拉杆」（`sim/sd/apps/CyberAquarium/main.lua`），因此**敲两下板子或短前倾都能投食**。

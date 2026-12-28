@@ -1,7 +1,7 @@
 # 实现状态单一真源（STATUS）
 
 > **维护铁律**：任何代码、后台、交互、配置或 App 改动后，必须在同一轮同步更新本文件与对应专题文档，不等用户询问。规范见 [`CONTRIBUTING.md`](CONTRIBUTING.md)。
-> 最后同步：**2026-12-28**（iOS 式分层架构落地：`hc_board` 板级 profile + `hc_display` 逻辑/物理缩放与 safeArea + `hc_layout` Cassowary 约束求解器 + `hc`/`layout` Lua 超集 API，QEMU 240×240 直通与 320×240 letterbox 双模式实测通过；本轮修复 launcher 配网回归、固化输入默认值、新增 `HC_WIFI_STATE_REPROVISION`、修复 App「管理」按钮全灰，并上线官网文档阅读页；**真机验收完成**，LAN `192.168.1.10`，NVS 旧角度键需 `POST /api/input?reset=1` 重置，详见 §7）
+> 最后同步：**2026-12-28**（iOS 式分层架构落地：`hc_board` 板级 profile + `hc_display` 逻辑/物理缩放与 safeArea + `hc_layout` Cassowary 约束求解器 + `hc`/`layout` Lua 超集 API，QEMU 240×240 直通与 320×240 letterbox 双模式实测通过；本轮修复 launcher 配网回归、固化输入默认值、新增 `HC_WIFI_STATE_REPROVISION`、修复 App「管理」按钮全灰，并上线官网文档阅读页；**真机验收完成**，LAN `192.168.1.10`；**用户澄清后已将倾斜默认恢复为板子原值 20/20/20/20, exit 10, home 20, guard 10，不再保留旧调优默认兼容分支**，详见 §2、§7）
 
 ---
 
@@ -24,9 +24,9 @@
 - App 内左/右倾只投递 LEFT/RIGHT 方向键，**不切 App**。
 - 前倾保持 ≥2500 ms = HOME 长按 → 固件统一退出前台 App，退回并定位刚退出 App 的图标。
 - 图标界面左右摇切图标；短前倾（HOME 专用角）= 启动选中 App。
-- 后台可配：`fwd/back/left/right/exit/home/guard/long_ms/tap_g/tap_count/flip/reset`，NVS `"hc_input"` 持久化。编译默认单一真源为 `hc_hal.h` 的 `HC_INPUT_*_DEFAULT_*`（真机调优值固化，`hc_hal.c` 旧 `HC_TILT_*` 宏仅作兼容别名）：`profile=home`、`fwd=25° back=35° left=30° right=30° exit=14° home=40° guard=15°`、`home_long_ms=2500`、`tap_g=0.25`、`tap_count=2`、`flip=true`（仅取反 roll 使前倾为正，pitch 保持左倾为正）。新设备或清除 NVS 时生效，NVS `"hc_input"` 已存值仍优先覆盖。
+- 后台可配：`fwd/back/left/right/exit/home/guard/long_ms/tap_g/tap_count/flip/reset`，NVS `"hc_input"` 持久化。编译默认单一真源为 `hc_hal.h` 的 `HC_INPUT_*_DEFAULT_*`（**用户确认恢复板子原值，不再保留上一轮 25/35/30/30/14/40/15 调优默认兼容分支**；`hc_hal.c` 旧 `HC_TILT_*` 宏仅作兼容别名）：`profile=home`、`fwd=20° back=20° left=20° right=20° exit=10° home=20° guard=10°`、`home_long_ms=2500`、`tap_g=0.25`、`tap_count=2`、`flip=true`（仅取反 roll 使前倾为正，pitch 保持左倾为正）。新设备或清除 NVS 时生效，NVS `"hc_input"` 已存角度键仍优先覆盖；`flip` 以 NVS 校准键优先且 `reset=1` 不清 `flip`。
 - `|pitch| >= guard` 时抑制 HOME，倾斜期间不做敲击识别，避免摇图标误进 App。
-- **真机 NVS 注意事项（2026-12-28 验收）**：旧设备 NVS `"hc_input"` 已存的角度键会覆盖上述新编译默认值；本轮烧录后首次启动串口日志仍为 `fwd/back/left/right=20/20/20/20 deg, exit=10, home=20/guard=10 deg, home_long=2500ms, flip=true, tap=0.25x2`。执行 `POST /api/input?reset=1` 擦除旧角度键并恢复固件默认（保留 `flip` 校准键），随后 `GET /api/input` 复验为 `profile=home, fwd=25, back=35, left=30, right=30, exit=14, enter=25, home=40, guard=15, flip=true, home_long_ms=2500, tap_g=0.25, tap_count=2`，`last_error:""`。未通过硬件 RESET 复验串口启动行（固件无 HTTP 重启接口，需人工按 RESET 确认）。
+- **真机 NVS 注意事项（2026-12-28 两轮）**：本轮按用户澄清把源码宏默认值改回板子原值后，真机 `192.168.1.10` 执行 `POST /api/input?reset=1` 擦除旧角度键（保留 `flip`），但当时设备仍在运行上一轮固件（编译默认 25/35/30/30/14/40/15），故 reset 后 `GET /api/input` 恢复为 `profile=home, fwd=25, back=35, left=30, right=30, exit=14, enter=25, home=40, guard=15, flip=true, home_long_ms=2500, tap_g=0.25, tap_count=2`；随后通过 `POST /api/input?profile=home&enter=20&exit=10&home=20&guard=10&long_ms=2500&tap_g=0.25&tap_count=2` 把 NVS 显式对齐到板子原值，`GET /api/input` 复验为 `profile=home, fwd=20, back=20, left=20, right=20, exit=10, enter=20, home=20, guard=10, flip=true, home_long_ms=2500, tap_g=0.25, tap_count=2`。**要让设备编译默认也与源码一致，仍需协调 agent 统一重刷固件；本轮未编译/未烧录。**
 
 ## 3. HTTP 契约实现矩阵
 
@@ -114,16 +114,21 @@ App 列表操作列固定三列「**启动 | 退出 | 管理**」，管理在第
 
 ## 7. 变更记录（最新在前）
 
+- **2026-12-28 · 用户澄清：倾斜默认恢复板子原值（覆盖开发，不做旧默认兼容）**：
+  1. 用户明确澄清「产品仍在打磨阶段，很多东西不需要向后兼容，可以直接覆盖开发」，要求固件默认倾斜角度改回板子原值：`fwd=20° back=20° left=20° right=20° exit=10° home=20° guard=10°`、`home_long_ms=2500`、`flip=true`、`tap_g=0.25`、`tap_count=2`、`profile=home`，直接覆盖上一轮固化的 25/35/30/30/14/40/15。
+  2. `firmware/components/hc_hal/include/hc_hal.h` 直接覆盖 `HC_INPUT_*_DEFAULT_*` 单一真源及结构体注释；`hc_hal.c` 的 `HC_TILT_*_DEFAULT_*` 兼容宏与静态输入默认初始化、`hc_hal_input_config_reset()` 均引用该单一真源，保留 `flip` NVS 校准键优先与 `reset=1` 不清 `flip` 的既有行为；`firmware/main/hc_event.c` 注释中默认 40°/15° 同步改为 20°/10°（事件逻辑不变）。
+  3. 真机 LAN `192.168.1.10`：`POST /api/input?reset=1` 擦除旧角度键（保留 `flip`）后仍返回旧编译默认 25/35/30/30/14/40/15（设备固件未重刷），随即经 `/api/input` 参数把 NVS 对齐到板子原值并复验 12 项完全一致；**编译默认在真机生效需后续统一重刷，本轮未编译/未烧录**。
+  4. `docs/STATUS.md`、`docs/BRINGUP.md` 同步默认值表并注明用户澄清，`.workbuddy/memory/2026-12-28.md` 追加记录；重跑 `website/build_docs.py` 同步公开仓库 `zed2015/holocubic-os`。
 - **2026-12-28 · 真机验收结论（LAN `192.168.1.10`）**：
   1. 编译与烧录：限并发 `CMAKE_BUILD_PARALLEL_LEVEL=4 idf.py -B build build` exit 0，app `0x23e9b0`（2353584 B 烧录镜像，44% 分区空闲）；关键 warning 为既存 `-Wformat-truncation`/`-Wtype-limits`/deprecated `sntp_*`。CH343P 节流烧录 `slow_flash.py 128 0.012 0.3` 成功，183.6 s，`Hash of data verified`。真机 LAN 为 `192.168.1.10`（非 `192.168.1.16`）。
-  2. **输入默认值与 `POST /api/input?reset=1` 注意事项**：首次启动因 NVS `hc_input` 旧角度键覆盖新默认，串口日志为 `fwd/back/left/right=20/20/20/20 deg, exit=10, home=20/guard=10 deg, home_long=2500ms, flip=true, tap=0.25x2`；随后 `POST /api/input?reset=1` 擦除旧角度键并恢复固件默认（保留 `flip` 校准键），`GET /api/input` 复验 `profile=home, fwd=25, back=35, left=30, right=30, exit=14, enter=25, home=40, guard=15, flip=true, home_long_ms=2500, tap_g=0.25, tap_count=2`，`last_error:""`。无 HTTP 重启接口，未做硬件 RESET 复验串口启动行，需人工按 RESET 确认。
+  2. **输入默认值与 `POST /api/input?reset=1` 注意事项（该轮默认 25/35/30/30/14/40/15 已被上一条用户澄清覆盖为板子原值 20/20/20/20/10/20/10）**：首次启动因 NVS `hc_input` 旧角度键覆盖当轮固件默认，串口日志为 `fwd/back/left/right=20/20/20/20 deg, exit=10, home=20/guard=10 deg, home_long=2500ms, flip=true, tap=0.25x2`；随后 `POST /api/input?reset=1` 擦除旧角度键并恢复当轮固件默认（保留 `flip` 校准键），`GET /api/input` 复验 `profile=home, fwd=25, back=35, left=30, right=30, exit=14, enter=25, home=40, guard=15, flip=true, home_long_ms=2500, tap_g=0.25, tap_count=2`，`last_error:""`。无 HTTP 重启接口，未做硬件 RESET 复验串口启动行，需人工按 RESET 确认。
   3. WebUI 契约验收通过：`/api/webui` 返回 `webui_apps:["CyberAquarium","weather"], live_apps:[]`；`?id=CyberAquarium` 与 `?id=weather` 均 `allow_webui:true`；内嵌控制台 HTML 含 `webui_apps`/`live_apps`/`data-admin`。
   4. 屏幕验收通过：`/api/screenshot` 垂直翻转校正后为 `2048` 图标网格，`foreground=2048`，未停留在配网二维码界面。
   5. 既存非本轮异常（如实记录，不归因于本轮改动）：`sdmmc_card_init failed (0x107)`、`rescan: 8 apps, 1 errors`、`font load failed`。本机 Mac Wi-Fi 全程未切换；未用 Python 模拟器；无遗留 QEMU 进程。
 - **2026-12-28 · 配网回归修复、输入默认值固化、App「管理」按钮与官网文档阅读页（固件已实现，真机验收通过，见上条）**：
   1. `firmware/main/hc_launcher.c` 修复配网回归：App 退出后不再永久停在连网二维码界面；仅未配网 / 配网中 / `REPROVISION`（及断线回退 SoftAP）显示 `SETUP WIFI`，配网成功一次性 12 s IP+二维码提示后回图标轮播；`need_setup` 纳入 `REPROVISION`，QEMU 下隔离虚拟 Wi-Fi 状态。
   2. `firmware/components/hc_hal` 新增 `HC_WIFI_STATE_REPROVISION`（连续 6 次失败自动回退 SoftAP 时置位，连接成功 / `forget` / `provision_start` 等清除）；保留 3→5→10→15 s 退避、400 ms 延迟动作队列与 forget `was_connected`。
-  3. `firmware/main/hc_event.c` + `hc_hal` 输入段把真机调优参数固化为 `hc_hal.h` 的 `HC_INPUT_*_DEFAULT_*` 单一真源（`profile=home`、25/35/30/30/14/40/15°、`home_long_ms=2500`、`tap_g=0.25`、`tap_count=2`、`flip=true`），NVS `"hc_input"` 已存值仍优先覆盖。
+  3. `firmware/main/hc_event.c` + `hc_hal` 输入段把真机调优参数固化为 `hc_hal.h` 的 `HC_INPUT_*_DEFAULT_*` 单一真源（`profile=home`、25/35/30/30/14/40/15°、`home_long_ms=2500`、`tap_g=0.25`、`tap_count=2`、`flip=true`），NVS `"hc_input"` 已存值仍优先覆盖；**该调优默认值已按用户澄清覆盖回板子原值 20/20/20/20/10/20/10，见本条之前的最新条目**。
   4. `firmware/components/hc_http/src/hc_http.c` + `web/index.html` + `tools/gen_http_web.py` 重新生成 `src/hc_http_web_html.h`：修复 App 列表「管理」按钮全灰；`/api/webui` 向后兼容扩展 `webui_apps`/`live_apps` 与 `?id=<app>` 查询（`live/allow_webui/url/routes`）；管理按钮可点时自动启动并直达 `/<app-id>/`，无 WebUI 路由的 App 第三列留空。
   5. `website/build_docs.py` 静态生成器把主线 `docs/*.md` 渲染为 Apple 官网风格阅读页 `website/docs/*.html`（侧栏/目录/代码卡片/表格，无外部 CDN）；官网所有文档入口改 `.html` 并同步 2026-12-28 iOS 式分层架构状态。已发布公开仓库 `zed2015/holocubic-os` 提交 `d28a579`，`holocubic.zcwxt.com` 复核 200。详见 [`CLOCTECK-HTTP-COMPAT.md`](CLOCTECK-HTTP-COMPAT.md) §3.1、[`BRINGUP.md`](BRINGUP.md) §1。
 - **2026-12-28 · iOS 式分层架构与 Open API 超集（QEMU 双模式实测通过）**：新增 `hc_board`/`hc_display`/`hc_layout` 三个组件，引入 MIT 许可的 Amoeba（Cassowary）约束求解器与 `hc`/`layout` Lua 超集 API、`/api/traits`；`hc_hal` 的 display flush 与截图统一经显示抽象层。QEMU 实测发现并修复 3 处缺陷：Amoeba `am_addconstant` 在关系之后为右手项（`hc_layout_eq` 多取负号）、`hc_layout_anchor_terms` 对 `safe`/`env` 目标漏构造 LHS 且未传表达式 offset、`hc_board.h` 未包含 `sdkconfig.h` 致 Kconfig 选项编译期不可见；另修正 `Kconfig` 的 `HC_DISPLAY_SCALE_DEMO` 依赖并给 QEMU 非直通路径加整帧聚合（虚拟 RGB 驱动不支持逐行 draw_bitmap）。240×240 直通与 320×240 letterbox 缩放两档均验证 `/api/traits`、`AdaptiveLayout` 求解与实拍画面；真机固件编译通过（`0x23da90`，44% 余量），详见 [`ARCHITECTURE.md`](ARCHITECTURE.md)、[`QEMU-VERIFY.md`](QEMU-VERIFY.md)。
@@ -133,14 +138,14 @@ App 列表操作列固定三列「**启动 | 退出 | 管理**」，管理在第
 
 - **2026-12-27 · 产品官网上线 GitHub Pages**：新建公开仓库 `zed2015/holocubic-os`（https://github.com/zed2015/holocubic-os），根目录发布 `website/` 静态站点 + `docs/*.md` 文档镜像 + `CNAME`（`holocubic.zcwxt.com`）+ `.nojekyll`，已开启 Pages（main/root）。公网部署下修正「打开设备控制台」为输入设备 IP 跳转、`docs/STATUS.md` 链接保留并随仓库发布文档镜像。
 
-- **2026-12-27 · 产品网站截图校正为棱镜视角**：`/api/screenshot` 导出的是影子帧缓冲原始 BMP565，因硬件设置 `MADCTL=0x88 / yoff=80 / INVON` 补偿棱镜，直接转 PNG 会上下颠倒；新增 `tools/capture_prism_shots.py` 在解析 BMP565 时做垂直翻转输出棱镜观察方向。按最新真机状态重抓 `website/assets/` 全部 6 张实拍（武汉 4.5°/Clear/60%、霓虹鱼缸投食前后、图标启动器 3/8 与 4/8、Hello HoloCubic），并同步修正网站文案与 40°/15° 默认阈值说明；1440px 与 390px 视口复验通过。
+- **2026-12-27 · 产品网站截图校正为棱镜视角**：`/api/screenshot` 导出的是影子帧缓冲原始 BMP565，因硬件设置 `MADCTL=0x88 / yoff=80 / INVON` 补偿棱镜，直接转 PNG 会上下颠倒；新增 `tools/capture_prism_shots.py` 在解析 BMP565 时做垂直翻转输出棱镜观察方向。按最新真机状态重抓 `website/assets/` 全部 6 张实拍（武汉 4.5°/Clear/60%、霓虹鱼缸投食前后、图标启动器 3/8 与 4/8、Hello HoloCubic），并同步修正网站文案与 40°/15° 默认阈值说明（现已被 2026-12-28 用户澄清恢复为板子原值 20°/10°）；1440px 与 390px 视口复验通过。
 
 - **2026-12-27 · 手机端控制台 + Apple 风格产品网站（真机 390px 验收通过）**：内嵌控制台 `hc_http/web/index.html` 按 ClocTeck DevTools 触控规范重构（底部标签栏、卡片列表、原生 sheet、安全区、44px 触控、16px 输入），重新生成 `hc_http_web_html.h`（39 KB）并真机烧录；真机 390×844 验证应用/文件/系统切换、弹层、输入字号与 Weather「管理」直达 `/weather/` 全部通过。新增 `website/` 静态产品站（Apple 官网视觉规范 + ClocTeck 官网信息架构，全部屏幕图为真机实拍），1440px 与 390px 视口截图检查通过。
 
 - **2026-12-27 · 生态级开源规范 + API 全面对齐（真机 13/13 验收通过）**：建立本文件、`ECOSYSTEM-VISION.md`、`CONTRIBUTING.md`、`REPOSITORY-LAYOUT.md`，重写 `README.md`；`http` 对齐官方签名（同步/异步/`createConnection`）；实装 `wifi/net/websocket/mqtt/np/viper.buf`；补齐 `sjson` 流式、`time` NTP、`file.rmdir/close`、`key.off(code,type)`、`/audio/api/settings` 与 `sys.getvolume/setvolume`。真机回归发现并修复 4 处缺陷：`http` options.headers 的 `lua_next` 栈失衡、`http.createConnection` 与 `net/websocket/mqtt` 元表绑定错位、`hc_net_check_ud()` 误返回栈索引导致 `LoadProhibited` 崩溃、异步 HTTP 队列满时 opts 泄漏；天气 App 官方签名强制刷新拉到武汉实况 `4.9°/Clear/59%/6.3 km/h`。
-- 2026-12-27 · HOME 专用倾角（40°）与左右抗误触门限（15°），App 操作列固定三列对齐。
+- 2026-12-27 · HOME 专用倾角（40°）与左右抗误触门限（15°），App 操作列固定三列对齐（现已按用户澄清改为 20° / 10°）。
 - 2026-12-27 · 移除固件 `/admin` 假后台，App WebUI 全部改由各 App Lua 路由提供，新增 `/api/webui`。
-- 2026-12-27 · 分方向倾斜阈值可调并持久化（25/35/30/30/14°）。
+- 2026-12-27 · 分方向倾斜阈值可调并持久化（25/35/30/30/14°；现已按用户澄清恢复板子原值 20/20/20/20/10°）。
 - 2026-12-27 · 天气内置中文城市坐标表与自定义接口 gsub 转义修复、中文字体句柄修复。
 
 ## 8. 产品官网信息架构（`website/`，Apple 官网规范）
