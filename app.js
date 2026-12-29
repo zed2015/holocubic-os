@@ -32,26 +32,56 @@
   }
 
   /* 控制台位于设备局域网，公网站点通过输入设备 IP 跳转 */
-  function openDeviceConsole(e) {
+  var dialog = document.getElementById('ip-dialog');
+  var ipForm = document.getElementById('ip-form');
+  var ipInput = document.getElementById('ip-input');
+  var lastFocus = null;
+
+  function showConsoleDialog(e) {
     if (e) e.preventDefault();
-    var host = window.prompt(
-      '输入设备 IP 以打开控制台\n（STA：192.168.1.16；SoftAP：192.168.4.1）',
-      '192.168.1.16'
-    );
-    if (!host) return;
-    host = host.trim();
-    if (!/^[A-Za-z0-9.-]+(?::\d+)?$/.test(host)) {
-      window.alert('设备地址格式不正确');
-      return;
+    if (!dialog) return;
+    lastFocus = document.activeElement;
+    dialog.hidden = false;
+    document.body.classList.add('dialog-open');
+    if (ipInput) {
+      ipInput.focus();
+      ipInput.select();
     }
-    window.location.href = 'http://' + host + '/';
+  }
+  function closeConsoleDialog() {
+    if (!dialog) return;
+    dialog.hidden = true;
+    document.body.classList.remove('dialog-open');
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  if (dialog) {
+    dialog.querySelectorAll('[data-close-dialog]').forEach(function (el) {
+      el.addEventListener('click', closeConsoleDialog);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!dialog.hidden && e.key === 'Escape') closeConsoleDialog();
+    });
+  }
+  if (ipForm && ipInput) {
+    ipForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var host = ipInput.value.trim();
+      if (!/^[A-Za-z0-9.-]+(?::\d+)?$/.test(host)) {
+        ipInput.classList.add('invalid');
+        ipInput.focus();
+        return;
+      }
+      ipInput.classList.remove('invalid');
+      window.location.href = 'http://' + host + '/';
+    });
+    ipInput.addEventListener('input', function () { ipInput.classList.remove('invalid'); });
   }
   var openConsole = document.getElementById('open-console');
-  if (openConsole) openConsole.addEventListener('click', openDeviceConsole);
+  if (openConsole) openConsole.addEventListener('click', showConsoleDialog);
   document.querySelectorAll('.js-open-console').forEach(function (el) {
-    el.addEventListener('click', openDeviceConsole);
+    el.addEventListener('click', showConsoleDialog);
     el.addEventListener('keydown', function (e) {
-      if (e.key === 'Enter' || e.key === ' ') openDeviceConsole(e);
+      if (e.key === 'Enter' || e.key === ' ') showConsoleDialog(e);
     });
   });
 

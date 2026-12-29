@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#000000">
-<meta name="description" content="HoloCubic OS — 面向棱镜透明显示的开源桌面生态，兼容 ClocTeck 契约，支持 Lua 与 LVGL 应用热部署。">
+<meta name="description" content="HoloCubic OS — 悬于空中的开源桌面生态。棱镜透明显示、姿态交互、开箱即连，用手机管理你的应用。">
 <title>HoloCubic OS — 悬于空中的生态</title>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <a class="skip" href="#main">跳到主要内容</a>
 
-<!-- Global nav (Apple glass bar) -->
+<!-- Global nav -->
 <header class="nav" id="nav">
   <div class="nav-inner">
     <a class="nav-brand" href="#top" aria-label="HoloCubic OS 首页">
@@ -51,20 +51,19 @@
   <div class="hero-glow" aria-hidden="true"></div>
   <div class="hero-grid" aria-hidden="true"></div>
   <div class="wrap hero-content reveal">
-    <p class="eyebrow">HoloCubic OS · ClocTeck-Compat Runtime</p>
+    <p class="eyebrow">HoloCubic OS · 开源全息桌面</p>
     <h1>悬于空中的，<br><span class="gradient-text">是一整个生态。</span></h1>
-    <p class="hero-sub">一块 240 × 240 的棱镜透明屏，一套完整的开源运行时。<br>兼容 ClocTeck 应用契约，用 Lua 写应用，无需重烧固件。</p>
+    <p class="hero-sub">一块 240 × 240 的棱镜透明屏，一套开箱即用的桌面系统。<br>轻轻一倾，就能切换应用；一部手机，就是全部控制台。</p>
     <div class="cta-row">
       <a class="btn btn-blue" href="#apps">探索应用生态 <span aria-hidden="true">›</span></a>
-      <a class="btn btn-ghost" href="#specs">查看技术规格</a>
+      <a class="btn btn-ghost" href="#setup">开始使用</a>
     </div>
   </div>
 
-  <!-- Product visual: prism + live device screenshots -->
   <div class="hero-visual reveal" id="hero-visual">
     <div class="float-screen side left" data-depth="0.4">
-      <img src="assets/weather.png" alt="真机天气 App 实拍：武汉 4.5° 晴，棱镜观察方向">
-      <span class="screen-caption">天气 · 真实 HTTP</span>
+      <img src="assets/weather.png" alt="真机天气 App 实拍：武汉晴，棱镜观察方向">
+      <span class="screen-caption">天气 · 实时更新</span>
     </div>
     <div class="prism-stage">
       <div class="prism-halo" aria-hidden="true"></div>
@@ -85,10 +84,10 @@
   </div>
 
   <div class="wrap hero-stats reveal">
-    <div><strong>240 × 240</strong><span>ST7789V2 棱镜屏</span></div>
-    <div><strong>8 MB</strong><span>OPI PSRAM</span></div>
-    <div><strong>50 Hz</strong><span>QMI8658 姿态采样</span></div>
-    <div><strong>13 / 13</strong><span>真机 Lua API 回归通过</span></div>
+    <div><strong>240 × 240</strong><span>棱镜悬浮显示</span></div>
+    <div><strong>一倾即达</strong><span>无按键姿态交互</span></div>
+    <div><strong>秒进秒回</strong><span>应用瞬时切换与恢复</span></div>
+    <div><strong>8 款</strong><span>随系统附带应用</span></div>
   </div>
 </section>
 
@@ -120,23 +119,23 @@
           <path d="M280 275 L280 165" stroke="url(#beam)" stroke-width="26" stroke-linecap="round" opacity=".8"/>
           <path d="M280 165 L460 165" stroke="#60a5fa" stroke-width="22" stroke-linecap="round" opacity=".42"/>
           <circle cx="460" cy="165" r="26" fill="#3b82f6" opacity=".14"/>
-          <text x="280" y="318" fill="#64748b" font-size="12" text-anchor="middle">ST7789V2 · 40 MHz SPI</text>
+          <text x="280" y="318" fill="#64748b" font-size="12" text-anchor="middle">高亮 SPI 显示屏</text>
           <text x="460" y="128" fill="#1d4ed8" font-size="12" text-anchor="middle">分光棱镜 · 悬浮成像</text>
         </svg>
       </div>
       <div class="display-copy">
-        <h3>为棱镜而生的显示管线</h3>
-        <p>板级 profile 统一管理 MADCTL、行偏移与反色参数，硬件细节不泄漏到应用；显示抽象层以 traits 与 safeArea 描述画布，运行时可通过 <code>/api/panel</code> 实时调屏，无需重新编译。常驻 PSRAM 影子帧缓冲让 <code>/api/screenshot</code> 输出 BMP565 实拍，即便屏幕没有回读通道也能远程调试。由于屏幕需经棱镜折射观察，原始帧缓冲上下颠倒，本站所有实拍均已垂直翻转校正为棱镜视角。</p>
-        <p>逻辑画布与物理面板已解耦：未修改的 320 × 240 官方 App 可以 0.75× 居中 letterbox 运行在 240 × 240 棱镜屏上（上下各 30 px 黑边），自家 App 则可按 traits 原生自适应。两档模式均已在 QEMU 实测通过，详见 <a class="text-link" href="docs/ARCHITECTURE.html">系统架构</a> 与 <a class="text-link" href="docs/QEMU-VERIFY.html">QEMU 验证</a>。</p>
+        <h3>为悬浮成像而设计</h3>
+        <p>显示参数由系统统一管理，应用只关心自己的画布。系统会自动适配不同尺寸的屏幕：为 240 × 240 设计的应用原生全屏显示，更宽的应用自动等比居中，不必逐个改写。亮度与画面调校也能在手机控制台实时完成。</p>
+        <p>因为画面要经棱镜折射观察，系统已把显示方向与视角统一校正。本站展示的每一张画面，都是按棱镜观察方向拍摄的真机实拍。</p>
         <div class="spec-pills">
-          <span>MADCTL 0x88</span><span>yoff 80</span><span>INVON</span><span>BMP565 抓屏</span><span>letterbox 0.75×</span>
+          <span>240 × 240 原生</span><span>宽屏自动适配</span><span>实时调屏</span><span>棱镜视角校正</span>
         </div>
       </div>
     </div>
 
     <div class="shot-grid reveal">
       <figure><img src="assets/aquarium-fed.png" alt="赛博鱼缸投食后的真机画面"><figcaption>官方赛博鱼缸 · 投食闭环</figcaption></figure>
-      <figure><img src="assets/weather.png" alt="天气 App 真机画面"><figcaption>天气 · 中文城市 + 自定义接口</figcaption></figure>
+      <figure><img src="assets/weather.png" alt="天气 App 真机画面"><figcaption>天气 · 实时城市实况</figcaption></figure>
       <figure><img src="assets/launcher-select.png" alt="图标轮播选择界面"><figcaption>启动器 · 自动定位当前 App</figcaption></figure>
     </div>
   </div>
@@ -148,45 +147,45 @@
     <div class="section-head reveal">
       <p class="kicker">交互</p>
       <h2>没有按键，<br>却处处是控制。</h2>
-      <p class="lede">把 QMI8658 六轴姿态翻译成 ClocTeck 的 HOME 与方向键。不用改一行 App 代码，官方应用就能直接跑起来。</p>
+      <p class="lede">机身没有任何物理按键。轻轻倾斜，就是方向、确认与返回；轻敲两下，给鱼缸投一次食。官方应用无需修改，就能直接上手。</p>
     </div>
 
     <div class="feature-trio reveal">
       <article class="feature">
-        <div class="big-num">40°</div>
-        <h3>HOME 专用倾角</h3>
-        <p>默认 40° 的 HOME 专用角独立于方向阈值，配合默认 15° 左右抗误触门限，均可在后台实时调整。摇图标选 App 时带出的前倾分量，不会再误启动应用。</p>
+        <div class="big-num">20°</div>
+        <h3>自然的前倾确认</h3>
+        <p>前倾 20° 即可确认启动，与左右摇动选图标的动作分开判断，不容易误触。所有方向的角度都能在手机里按手感微调。</p>
       </article>
       <article class="feature">
         <div class="big-num">2.5s</div>
-        <h3>固件级长按退出</h3>
-        <p>App 内前倾保持 2.5 秒即由固件统一退出，回到并定位当前 App 的图标。即使 App 不监听按键也同样生效。</p>
+        <h3>长按回到图标</h3>
+        <p>应用内前倾保持 2.5 秒，系统统一退出并定位到刚才那个应用的图标。无论应用是否支持按键，返回都同样顺手。</p>
       </article>
       <article class="feature">
         <div class="big-num">2 ×</div>
         <h3>轻敲投食</h3>
-        <p>板子接近水平时 1.5 秒内连续敲击两下，等效一次 HOME 短按；倾斜期间自动抑制敲击，摇动不会误投食。</p>
+        <p>水平放置时，1.5 秒内轻敲两下等效一次确认；倾斜期间自动忽略敲击，摇动不会误触发。</p>
       </article>
     </div>
 
     <div class="flow reveal">
-      <div class="flow-step"><span>01</span><strong>前倾保持</strong><p>≥ 2.5s，HOME 长按</p></div>
+      <div class="flow-step"><span>01</span><strong>前倾保持</strong><p>2.5 秒，退出应用</p></div>
       <div class="flow-arrow" aria-hidden="true">→</div>
-      <div class="flow-step"><span>02</span><strong>定位图标</strong><p>退回当前 App 图标</p></div>
+      <div class="flow-step"><span>02</span><strong>定位图标</strong><p>回到当前 App 图标</p></div>
       <div class="flow-arrow" aria-hidden="true">→</div>
-      <div class="flow-step"><span>03</span><strong>左右摇</strong><p>切换应用图标</p></div>
+      <div class="flow-step"><span>03</span><strong>左右轻摇</strong><p>切换应用图标</p></div>
       <div class="flow-arrow" aria-hidden="true">→</div>
-      <div class="flow-step"><span>04</span><strong>短前倾</strong><p>启动选中 App</p></div>
+      <div class="flow-step"><span>04</span><strong>短前倾</strong><p>打开选中应用</p></div>
     </div>
 
     <div class="control-note reveal">
       <div>
         <h3>App 内，不切 App。</h3>
-        <p>左右倾只向当前 App 投递 LEFT / RIGHT 方向键，由应用自己决定怎么响应。所有角度、长按时间、敲击灵敏度都能在手机浏览器里调，写入 NVS，重启保留。</p>
+        <p>在应用里左右倾只交给当前应用自己处理，比如翻页、切换视图或移动角色。系统不会替你跳走。</p>
       </div>
-      <div class="code-chip">
-        <div class="chip-bar"><i></i><i></i><i></i><span>POST /api/input</span></div>
-        <pre>fwd=25&amp;back=35&amp;left=30&amp;right=30&amp;exit=14&amp;home=40&amp;guard=15</pre>
+      <div>
+        <h3>手感，由你定。</h3>
+        <p>四个方向阈值、HOME 角、防误触门限、长按时间与敲击灵敏度，都能在手机控制台调整并记住，换姿态也能校准方向。</p>
       </div>
     </div>
   </div>
@@ -198,17 +197,16 @@
     <div class="section-head reveal">
       <p class="kicker">开始使用 · Setup</p>
       <h2>开箱即连，<br>四步点亮空中桌面。</h2>
-      <p class="lede">没有物理按键，也不用接串口。首次上电，设备自动开启配网热点，把热点名、二维码与访问地址直接显示在棱镜屏上；接下来只用一部手机就能完成全部设置。</p>
+      <p class="lede">没有按键，也不用接串口。首次上电，设备自动开启配网热点，把热点名、二维码与访问地址直接显示在棱镜屏上；接下来只用一部手机就能完成全部设置。</p>
       <div class="cta-row">
         <a class="btn btn-blue" href="#setup-steps">查看分步指南 <span aria-hidden="true">›</span></a>
-        <a class="btn btn-ghost" href="docs/WIFI-PROVISIONING-PLAN.html">阅读技术文档 <span aria-hidden="true">↗</span></a>
       </div>
     </div>
 
     <div class="setup-overview reveal">
-      <div><span>01</span><strong>上电发现</strong><p>无 STA 凭据自动开 SoftAP<br><code>HoloCubic-XXXX</code></p></div>
+      <div><span>01</span><strong>上电发现</strong><p>无 Wi-Fi 配置时自动开热点<br><code>HoloCubic-XXXX</code></p></div>
       <div><span>02</span><strong>连入热点</strong><p>手机加入开放热点<br>打开 <code>192.168.4.1</code></p></div>
-      <div><span>03</span><strong>扫描选网</strong><p>点选家庭 Wi-Fi 并输密码<br>异步连接，页面不卡顿</p></div>
+      <div><span>03</span><strong>扫描选网</strong><p>点选家庭 Wi-Fi 并输密码<br>连接过程页面不卡顿</p></div>
       <div><span>04</span><strong>确认地址</strong><p>屏幕显示新 IP 与二维码<br>一键进入手机控制台</p></div>
     </div>
   </div>
@@ -234,7 +232,7 @@
         </button>
         <button class="setup-tab" role="tab" id="setup-tab-3" aria-selected="false" aria-controls="setup-panel" tabindex="-1" data-scene="3">
           <span class="setup-tab-num">03</span>
-          <span><strong>扫描并连接家庭网络</strong><small>控制台列出附近 AP，选网输密码即刻提交</small></span>
+          <span><strong>扫描并连接家庭网络</strong><small>控制台列出附近 Wi-Fi，选网输密码即刻提交</small></span>
         </button>
         <button class="setup-tab" role="tab" id="setup-tab-4" aria-selected="false" aria-controls="setup-panel" tabindex="-1" data-scene="4">
           <span class="setup-tab-num">04</span>
@@ -243,7 +241,6 @@
       </div>
 
       <div class="setup-panel" id="setup-panel" role="tabpanel" aria-labelledby="setup-tab-1" tabindex="0">
-        <!-- Scene 1 -->
         <div class="setup-scene is-active" data-scene="1">
           <div class="setup-device">
             <span class="ui-tag">设备屏幕 · 真机实拍</span>
@@ -261,31 +258,29 @@
           </div>
         </div>
 
-        <!-- Scene 2 -->
         <div class="setup-scene" data-scene="2" hidden>
           <div class="setup-device">
             <span class="ui-tag">设备屏幕 · 真机实拍</span>
             <div class="device-frame"><img src="assets/setup-wifi.png" alt="设备保持配网引导画面，等待手机提交网络凭据"></div>
-            <span class="ui-note">APSTA 配网态保持在线</span>
+            <span class="ui-note">配网期间设备保持在线</span>
           </div>
           <div class="setup-arrow" aria-hidden="true">→</div>
           <div class="ui-phone">
             <div class="ui-status"><span>9:41</span><span>▮▮▮ ▰</span></div>
             <div class="ui-url">🔒 192.168.4.1</div>
             <div class="ui-card-title">Wi-Fi 配网向导</div>
-            <div class="ui-row on"><span>waiting<small>信道 6 · 信号良好</small></span><b>▮▮▮</b></div>
-            <div class="ui-row"><span>Guest_5G<small>信道 44</small></span><b>▮▮</b></div>
+            <div class="ui-row on"><span>waiting<small>信号良好</small></span><b>▮▮▮</b></div>
+            <div class="ui-row"><span>Guest_5G<small>访客网络</small></span><b>▮▮</b></div>
             <div class="ui-field">Wi-Fi 密码 <span>••••••••••</span></div>
             <div class="ui-action">连接</div>
           </div>
         </div>
 
-        <!-- Scene 3 -->
         <div class="setup-scene" data-scene="3" hidden>
           <div class="setup-device">
             <span class="ui-tag">设备屏幕 · 真机实拍</span>
             <div class="device-frame"><img src="assets/setup-wifi.png" alt="设备保持在配网卡片，后台执行 Wi-Fi 连接"></div>
-            <span class="ui-note">仅认目标 SSID 的获取 IP 事件</span>
+            <span class="ui-note">连接由设备后台完成</span>
           </div>
           <div class="setup-arrow" aria-hidden="true">→</div>
           <div class="ui-phone">
@@ -293,20 +288,19 @@
             <div class="ui-url">🔒 192.168.4.1</div>
             <div class="ui-progress" aria-hidden="true"></div>
             <div class="ui-card-title">正在连接 waiting…</div>
-            <div class="ui-pill">PROVISIONING</div>
-            <div class="ui-hint">请求以 0.05 s 异步返回，连接改由设备主循环执行；切换 Wi-Fi 模式不会中断当前页面。</div>
+            <div class="ui-pill">连接中</div>
+            <div class="ui-hint">请求立即返回，切换网络在后台进行，手机页面不会卡住或超时。</div>
           </div>
         </div>
 
-        <!-- Scene 4 -->
         <div class="setup-scene" data-scene="4" hidden>
           <div class="setup-device">
             <span class="ui-tag">设备屏幕 · 流程示意</span>
             <div class="device-frame device-connected">
               <strong>CONNECTED</strong>
               <div class="ui-qr" aria-hidden="true"></div>
-              <span class="dev-ip">192.168.1.16</span>
-              <small>holocubic-d7ec.local</small>
+              <span class="dev-ip">192.168.1.10</span>
+              <small>holocubic-XXXX.local</small>
             </div>
             <span class="ui-note">新 IP + 二维码显示 12 秒</span>
           </div>
@@ -316,8 +310,8 @@
             <div class="ui-url">🔒 192.168.4.1</div>
             <div class="ui-success">✓</div>
             <div class="ui-card-title">已连接到 waiting</div>
-            <div class="ui-kv"><span>设备 IP</span><strong>192.168.1.16</strong></div>
-            <div class="ui-kv"><span>本地域名</span><strong>holocubic-d7ec.local</strong></div>
+            <div class="ui-kv"><span>设备 IP</span><strong>192.168.1.10</strong></div>
+            <div class="ui-kv"><span>本地域名</span><strong>holocubic-XXXX.local</strong></div>
             <div class="ui-action js-open-console" role="button" tabindex="0">打开控制台</div>
             <div class="ui-hint">手机切回同一个家庭 Wi-Fi 后即可访问控制台、安装与启动应用。</div>
           </div>
@@ -338,65 +332,18 @@
       <article class="feature">
         <div class="big-num compact">QR</div>
         <h3>屏幕即入口</h3>
-        <p>无凭据状态下自动显示热点名 <code>HoloCubic-XXXX</code>、访问地址与二维码。没有按键，设备也能主动告诉你下一步。</p>
+        <p>没有凭据时，设备自己把热点名、访问地址和二维码显示在屏幕上，不用查说明书，也不用接电脑。</p>
       </article>
       <article class="feature">
-        <div class="big-num compact">0.05s</div>
-        <h3>异步不卡顿</h3>
-        <p>配网请求立即返回，真正断开旧 STA、切换 Wi-Fi 模式的操作由主循环延迟执行，HTTP 响应先落地，手机页面不再超时。</p>
+        <div class="big-num compact">秒回</div>
+        <h3>连接不卡顿</h3>
+        <p>提交网络后页面立即响应，真正切换网络由设备后台完成。手机不用一直等转圈，也不用担心页面超时。</p>
       </article>
       <article class="feature">
-        <div class="big-num compact">6×</div>
-        <h3>失败会自救</h3>
-        <p>连不上时按 3 → 5 → 10 → 15 秒退避重连；连续 6 次失败自动重开 SoftAP 回到配网态，不必清 NVS 或重烧固件。</p>
+        <div class="big-num compact">自救</div>
+        <h3>断线会回来</h3>
+        <p>网络波动时自动重连；反复连不上就重新打开配网热点。想换路由器，在控制台点「忘记网络」即可重新开始。</p>
       </article>
-    </div>
-  </div>
-</section>
-
-<section class="section light-soft setup-details" id="setup-details">
-  <div class="wrap">
-    <div class="section-head reveal">
-      <p class="kicker">技术细节 · Details</p>
-      <h2>想了解背后的机制？</h2>
-      <p class="lede">从状态机到接口契约，配网闭环的每一层都可查、可调、可复用。</p>
-    </div>
-
-    <div class="setup-disclosures reveal">
-      <details open>
-        <summary><span>状态机与失败恢复</span><i aria-hidden="true"></i></summary>
-        <div class="disclosure-body">
-          <div class="state-flow"><span>UNPROVISIONED</span><b>→</b><span>PROVISIONING</span><b>→</b><span>CONNECTED</span></div>
-          <p>断线进入 <code>OFFLINE_RETRY</code> 并按 3→5→10→15 s 退避，连续 6 次失败自动回退 SoftAP；用户主动重配或忘记网络进入 <code>REPROVISION</code>。连接过程中只认目标 SSID 的 <code>got_ip</code> 事件，避免 STA 驱动自动连回旧 AP 造成误判。凭据保存在 NVS <code>"hc_wifi"</code>，重启保留。</p>
-        </div>
-      </details>
-      <details>
-        <summary><span>手机向导、SmartConfig 与 mDNS</span><i aria-hidden="true"></i></summary>
-        <div class="disclosure-body">
-          <p>手机控制台提供扫描选网、密码显隐、连接进度、成功后一键打开控制台；也支持 SmartConfig（ESPTouch / AirKiss）免手输密码配网。STA 连上后广播 mDNS <code>holocubic-XXXX.local</code>，路由器给新 IP 时仍可稳定发现设备。</p>
-        </div>
-      </details>
-      <details>
-        <summary><span>重新配网与 AP 常开</span><i aria-hidden="true"></i></summary>
-        <div class="disclosure-body">
-          <p>换路由器或改密后，在控制台点「重新配网」开启 SoftAP，或点「忘记网络」清除 NVS 凭据并回到 <code>UNPROVISIONED</code>。默认 STA 连上 30 s 后关闭 SoftAP，也可打开「AP 常开」保持 APSTA 共存。</p>
-        </div>
-      </details>
-      <details>
-        <summary><span>HTTP 接口一览</span><i aria-hidden="true"></i></summary>
-        <div class="disclosure-body">
-          <div class="setup-api">
-            <div><code>GET /api/wifi</code><span>查询模式、状态、IP、配网与重连信息</span></div>
-            <div><code>GET /api/wifi/scan</code><span>返回附近 AP 列表（SSID / RSSI / auth / channel）</span></div>
-            <div><code>POST /api/wifi</code><span>保存凭据并连接，支持 <code>async=1</code> 异步返回</span></div>
-            <div><code>POST /api/wifi/provision</code><span>显式进入或退出配网态</span></div>
-            <div><code>POST /api/wifi/forget</code><span>清除凭据并回到 SoftAP</span></div>
-            <div><code>POST /api/wifi/smartconfig</code><span>开启或关闭 ESPTouch / AirKiss</span></div>
-            <div><code>POST /api/wifi/ap</code><span>切换 STA 成功后 SoftAP 常开策略</span></div>
-          </div>
-          <p class="disclosure-foot">完整实现与真机验收记录见 <a href="docs/WIFI-PROVISIONING-PLAN.html">配网闭环方案与验收表 ↗</a>。</p>
-        </div>
-      </details>
     </div>
   </div>
 </section>
@@ -407,41 +354,37 @@
     <div class="section-head reveal">
       <p class="kicker">应用生态</p>
       <h2>装得上，<br>才叫生态。</h2>
-      <p class="lede">每个 App 是一个独立文件夹，放在 <code>/sd/apps/&lt;id&gt;/</code>。上传、启动、退出，全程不碰固件。应用后台由各自 Lua 路由提供，入口直达 <code>/&lt;app-id&gt;/</code>。</p>
+      <p class="lede">应用彼此独立，从手机上传即可安装、启动与退出，不需要重烧系统。需要设置的应用自带网页后台，从控制台一点直达；没有后台的应用不显示多余入口。</p>
     </div>
 
     <div class="app-gallery reveal">
       <article class="app-card">
         <div class="app-shot"><img src="assets/aquarium-neon.png" alt="赛博鱼缸真机实拍"></div>
-        <div class="app-meta"><span class="badge">官方适配</span><span class="badge outline">WebUI</span></div>
+        <div class="app-meta"><span class="badge">官方适配</span><span class="badge outline">网页后台</span></div>
         <h3>Cyber Aquarium</h3>
-        <p>官方 ClocTeck 应用，适配 240 × 240。轻敲投食、钓鱼模式、14 条 Lua WebUI 路由，浏览器即可投喂与调参。</p>
-        <code>/CyberAquarium/</code>
+        <p>官方赛博鱼缸，为棱镜屏适配。轻敲投食、钓鱼模式，也能在浏览器里投喂与调节缸内环境。</p>
       </article>
       <article class="app-card">
         <div class="app-shot"><img src="assets/weather.png" alt="天气 App 真机实拍"></div>
-        <div class="app-meta"><span class="badge">真实 HTTP</span><span class="badge outline">WebUI</span></div>
+        <div class="app-meta"><span class="badge">实时网络</span><span class="badge outline">网页后台</span></div>
         <h3>Weather</h3>
-        <p>默认 Open-Meteo 实况，内置中文城市经纬度表，支持自定义接口模板。城市与刷新周期在自己的 Lua 后台配置。</p>
-        <code>/weather/</code>
+        <p>实时获取城市天气，内置常用中文城市。城市、刷新频率与数据源都在自己的网页后台设置。</p>
       </article>
       <article class="app-card">
         <div class="app-shot"><img src="assets/launcher.png" alt="启动器真机实拍"></div>
         <div class="app-meta"><span class="badge">系统体验</span></div>
         <h3>Icon Launcher</h3>
-        <p>C + LVGL 图标轮播启动器。HOME 长按退出后自动定位刚退出的 App，左右摇切换、短按启动，无需触控。</p>
-        <code>固件内置</code>
+        <p>系统内置图标启动器。长按退出后自动定位刚离开的应用，左右轻摇切换，短前倾打开。</p>
       </article>
       <article class="app-card">
         <div class="app-shot dark-shot"><img src="assets/hello.png" alt="Hello HoloCubic 真机实拍"></div>
         <div class="app-meta"><span class="badge">Hello World</span></div>
         <h3>Hello HoloCubic</h3>
-        <p>最小 Lua + LVGL 示例，演示字体、窗口、按键事件与 <code>app.exit()</code>，也是新应用的第一块积木。</p>
-        <code>/sd/apps/hello/</code>
+        <p>最简洁的应用示例，演示画面、姿态事件与退出，也是写第一个应用的好起点。</p>
       </article>
     </div>
 
-    <p class="gallery-foot reveal">另有 MatrixRain、ConwayLife、2048、Clock 等示例应用随工程附带；无 WebUI 的应用在控制台不显示「管理」按钮。</p>
+    <p class="gallery-foot reveal">另有 MatrixRain、ConwayLife、2048、Clock 等应用随系统附带，随时从手机控制台启动。</p>
   </div>
 </section>
 
@@ -451,41 +394,36 @@
     <div class="section-head reveal">
       <p class="kicker">开发者</p>
       <h2>用 Lua 写应用，<br>不用重烧固件。</h2>
-      <p class="lede">按 ClocTeck 公开契约对齐的 Lua API：同步 / 异步 HTTP、WiFi、TCP/UDP、WebSocket、MQTT、数组计算与流式 JSON，全部在同一主循环安全派发。在其之上，以 iOS 式分层提供显示 traits 与约束布局的超集能力。</p>
+      <p class="lede">把应用文件夹上传，就能在设备上运行。网络请求、Wi-Fi、显示与网页后台一应俱全；应用会随屏幕尺寸自动适配，切换时还能保留现场、秒速回到前台。</p>
     </div>
 
     <div class="dev-grid reveal">
       <div class="code-window">
         <div class="chip-bar"><i></i><i></i><i></i><span>weather/main.lua</span></div>
-        <pre><span class="c">-- 官方签名：http.get(url[, options]) -&gt; code, body, headers</span>
-<span class="k">local</span> ok, code, body = pcall(http.get, url, { timeout = <span class="n">5000</span> })
-<span class="k">if</span> ok <span class="k">and</span> tonumber(code) == <span class="n">200</span> <span class="k">then</span>
-  <span class="k">local</span> doc = sjson.decode(body)
-  update_weather(doc.now)
+        <pre><span class="c">-- 获取实时天气</span>
+<span class="k">local</span> code, body = http.get(url, { timeout = <span class="n">5000</span> })
+<span class="k">if</span> tonumber(code) == <span class="n">200</span> <span class="k">then</span>
+  update_weather(sjson.decode(body))
 <span class="k">end</span>
 
-<span class="c">-- App 自带后台，路由前缀 = app.route_base()</span>
+<span class="c">-- 应用自己的网页后台</span>
 httpd.dynamic(<span class="s">"GET"</span>, base .. <span class="s">"/config"</span>, serve_cfg)
 httpd.dynamic(<span class="s">"POST"</span>, base .. <span class="s">"/config"</span>, save_cfg)</pre>
       </div>
       <div class="api-grid">
-        <div><strong>http</strong><span>官方签名 · options · 异步回调 · createConnection</span></div>
-        <div><strong>wifi</strong><span>STA/AP · scan · 事件回调</span></div>
-        <div><strong>net / ws / mqtt</strong><span>TCP/UDP · RFC6455 · ESP-IDF MQTT</span></div>
-        <div><strong>np / viper.buf</strong><span>纯 C 数组计算与字节缓冲</span></div>
-        <div><strong>sjson / time / file</strong><span>流式 JSON · SNTP · FATFS</span></div>
-        <div><strong>httpd / app</strong><span>动态路由 · WebUI 生命周期</span></div>
-        <div><strong>hc / layout</strong><span>显示 traits · safeArea · Cassowary 约束布局</span></div>
-        <div><strong>/api/traits</strong><span>clocteck-superset-1 · 板级能力协商</span></div>
+        <div><strong>联网与数据</strong><span>HTTP、Wi-Fi、TCP/UDP、WebSocket、MQTT、JSON</span></div>
+        <div><strong>显示与布局</strong><span>不同分辨率自适应、安全区、约束布局</span></div>
+        <div><strong>应用后台</strong><span>每个应用自带网页路由，独立配置</span></div>
+        <div><strong>生命周期</strong><span>暂停、恢复与现场保留，切回即刻继续</span></div>
       </div>
     </div>
 
-    <p class="dev-footnote reveal">新增 <code>hc.traits()</code>、<code>layout.solve()</code> 与 <code>/api/traits</code> 构成 <code>clocteck-superset-1</code> 超集；ClocTeck 原有 Lua 模块签名与 HTTP 路由保持不变。示例应用 <code>AdaptiveLayout</code> 演示安全区锚点绑定。详见 <a class="text-link" href="docs/LUA-API.html">Lua API</a> 与 <a class="text-link" href="docs/ARCHITECTURE.html">系统架构</a>。</p>
+    <p class="dev-footnote reveal">兼容 ClocTeck 公开应用契约，原有 Lua 模块与接口写法保持不变，并在此基础上提供自适应显示与实时恢复能力。</p>
 
     <div class="install-steps reveal">
-      <div><span>01</span><h3>连入同一局域网</h3><p>首次上电自动开 SoftAP，手机连上后在控制台配 STA；板子拿到局域网 IP。详见 <a href="#setup">配网分步指南</a>。</p></div>
-      <div><span>02</span><h3>上传应用目录</h3><p>用 ClocTeck 原生 <code>PUT /api/system/fs/upload</code> 写入 <code>/sd/apps/&lt;id&gt;/</code>。</p></div>
-      <div><span>03</span><h3>一键启动与调试</h3><p>手机打开控制台启动 App；有 WebUI 的应用点「管理」直达自己的后台。</p></div>
+      <div><span>01</span><h3>连入同一局域网</h3><p>首次上电自动开配网热点，手机连上后选好家庭 Wi-Fi，设备即拿到局域网地址。详见 <a href="#setup">配网分步指南</a>。</p></div>
+      <div><span>02</span><h3>上传应用</h3><p>在手机控制台把应用文件夹上传到设备，无需连接电脑或重烧固件。</p></div>
+      <div><span>03</span><h3>启动与设置</h3><p>点一下即可启动；带网页后台的应用，再点「管理」就能打开它自己的设置页。</p></div>
     </div>
   </div>
 </section>
@@ -496,19 +434,19 @@ httpd.dynamic(<span class="s">"POST"</span>, base .. <span class="s">"/config"</
     <div>
       <p class="kicker">手机端控制台</p>
       <h2>把整台设备，<br>装进口袋。</h2>
-      <p class="lede">参考 ClocTeck DevTools 的触控规范重做：底部标签栏、卡片化应用与文件列表、44px 触控目标、原生底部弹层。连上设备 IP 就能配网、调倾角、上传和启动 App。</p>
+      <p class="lede">连上设备地址，就能配网、调倾角、上传和启动应用。底部标签栏、卡片列表和顺手的弹层，单手也能完成全部操作。</p>
       <div class="cta-row">
         <a class="btn btn-blue" href="#console" id="open-console">打开设备控制台 <span aria-hidden="true">↗</span></a>
-        <a class="btn btn-outline" href="https://github.com/zed2015/holocubic-os" target="_blank" rel="noopener">查看项目仓库</a>
+        <a class="btn btn-outline" href="https://github.com/zed2015/holocubic-os" target="_blank" rel="noopener">查看开源仓库</a>
       </div>
     </div>
     <div class="phone-mock" aria-hidden="true">
       <div class="phone-notch"></div>
       <div class="phone-head">◇ HoloCubic 控制台</div>
-      <div class="phone-app">Cyber Aquarium <span class="mini-tag">WebUI</span>
+      <div class="phone-app">Cyber Aquarium <span class="mini-tag">网页后台</span>
         <div class="phone-btns"><i>启动</i><i>退出</i><i>管理</i></div>
       </div>
-      <div class="phone-app">Weather <span class="mini-tag">WebUI</span>
+      <div class="phone-app">Weather <span class="mini-tag">网页后台</span>
         <div class="phone-btns"><i>启动</i><i>退出</i><i>管理</i></div>
       </div>
       <div class="phone-app">2048
@@ -524,39 +462,30 @@ httpd.dynamic(<span class="s">"POST"</span>, base .. <span class="s">"/config"</
   <div class="wrap">
     <div class="section-head reveal">
       <p class="kicker">技术规格</p>
-      <h2>每一处，<br>都有据可查。</h2>
+      <h2>一目了然。</h2>
     </div>
     <div class="spec-cols reveal">
       <div class="spec-col">
-        <h3>硬件 · 微雪 ESP32-S3-LCD-1.3-C 棱镜版</h3>
+        <h3>外观与显示</h3>
         <dl>
-          <div><dt>主控</dt><dd>ESP32-S3，16 MB Flash + 8 MB OPI PSRAM</dd></div>
-          <div><dt>显示</dt><dd>1.3" 240 × 240 ST7789V2 SPI，40 MHz，棱镜 MADCTL 0x88 / yoff 80 / INVON</dd></div>
-          <div><dt>姿态</dt><dd>QMI8658（I2C 0x6B），50 Hz 采样 / 25 Hz IMU 事件</dd></div>
-          <div><dt>扩展</dt><dd>TF 卡（/sd，无卡回退片上 FATFS）、WS2812 RGB、CH343P USB-UART0</dd></div>
-          <div><dt>输入</dt><dd>无物理按键，姿态等效 HOME / 方向 / 敲击</dd></div>
-          <div><dt>供电</dt><dd>USB Type-C，无内置电池</dd></div>
+          <div><dt>显示屏</dt><dd>1.3" 240 × 240 高亮 SPI 屏，45° 分光棱镜悬浮成像</dd></div>
+          <div><dt>姿态感应</dt><dd>六轴 IMU，50 Hz 采样</dd></div>
+          <div><dt>灯光</dt><dd>可编程 RGB 氛围灯</dd></div>
+          <div><dt>接口</dt><dd>USB Type-C 供电与串口，支持 TF 卡扩展</dd></div>
+          <div><dt>输入</dt><dd>无物理按键，倾斜与轻敲交互</dd></div>
         </dl>
       </div>
       <div class="spec-col">
-        <h3>软件 · HoloCubic OS Runtime</h3>
+        <h3>系统与能力</h3>
         <dl>
-          <div><dt>底座</dt><dd>ESP-IDF v5.4，Lua 5.5，LVGL 8.3</dd></div>
-          <div><dt>应用契约</dt><dd>ClocTeck HTTP FS API · <code>/audio/api/settings</code> · <code>/&lt;app-id&gt;/</code> Lua WebUI · Open API 超集 <code>clocteck-superset-1</code></dd></div>
-          <div><dt>扩展接口</dt><dd><code>/api/apps</code> · <code>/api/launch</code> · <code>/api/input</code> · <code>/api/screenshot</code> · <code>/api/panel</code> · <code>/api/webui</code> · <code>/api/traits</code></dd></div>
-          <div><dt>分层架构</dt><dd><code>hc_board</code> 板级 profile · <code>hc_display</code> traits / 缩放 · <code>hc_layout</code> Cassowary 约束求解</dd></div>
-          <div><dt>验证方式</dt><dd>真机 + QEMU 硬件级模拟（240×240 直通与 320×240 letterbox 双模式通过；Python 模拟器已弃用）</dd></div>
-          <div><dt>持久化</dt><dd>NVS 保存 Wi-Fi、倾角、HOME 门限与音量</dd></div>
-          <div><dt>文档</dt><dd><a class="text-link" href="docs/STATUS.html">实现状态（STATUS.md）</a> 为唯一真源</dd></div>
+          <div><dt>主控</dt><dd>ESP32-S3，16 MB Flash + 8 MB PSRAM</dd></div>
+          <div><dt>应用</dt><dd>Lua 应用热部署，自带网页后台，切换秒进并可恢复现场</dd></div>
+          <div><dt>屏幕适配</dt><dd>原生 240 × 240，自动适配 320 × 240 等宽屏应用</dd></div>
+          <div><dt>联网</dt><dd>SoftAP / STA 配网、SmartConfig、mDNS、自动重连</dd></div>
+          <div><dt>管理</dt><dd>手机浏览器控制台，无需安装 App</dd></div>
+          <div><dt>兼容</dt><dd>兼容 ClocTeck 公开应用契约</dd></div>
         </dl>
       </div>
-    </div>
-
-    <div class="tier-row reveal">
-      <div><span>Tier 0</span><strong>同板即插即用</strong><p>240 × 240 微雪棱镜板，完整真机验收</p></div>
-      <div><span>Tier 1</span><strong>契约兼容</strong><p>ClocTeck 公开 HTTP 与 Lua API 对齐</p></div>
-      <div><span>Tier 2</span><strong>板级抽象</strong><p>板级 profile、逻辑缩放与 trait 协商已落地；ClocTeck 实物待校验</p></div>
-      <div><span>Tier 3</span><strong>生态扩展</strong><p>服务化、权限模型与包分发（规划）</p></div>
     </div>
   </div>
 </section>
@@ -574,16 +503,32 @@ httpd.dynamic(<span class="s">"POST"</span>, base .. <span class="s">"/config"</
       </div>
     </div>
     <div class="footer-links">
-      <div><h4>文档</h4><a href="docs/index.html">全部文档</a><a href="docs/STATUS.html">实现状态</a><a href="docs/ARCHITECTURE.html">系统架构</a><a href="docs/WIFI-PROVISIONING-PLAN.html">配网指南</a><a href="docs/LUA-API.html">Lua API</a><a href="docs/CLOCTECK-HTTP-COMPAT.html">HTTP 契约</a><a href="docs/ECOSYSTEM-VISION.html">生态愿景</a></div>
-      <div><h4>参与</h4><a href="docs/CONTRIBUTING.html">贡献规范</a><a href="docs/REPOSITORY-LAYOUT.html">目录结构</a><a href="docs/BRINGUP.html">上板指南</a><a href="docs/QEMU-VERIFY.html">QEMU 验证</a></div>
+      <div><h4>探索</h4><a href="#top">概览</a><a href="#display">显示</a><a href="#controls">交互</a><a href="#setup">配网</a><a href="#apps">应用</a></div>
+      <div><h4>开始</h4><a href="#developers">开发者</a><a href="#console">打开控制台</a><a href="#specs">技术规格</a><a href="https://github.com/zed2015/holocubic-os" target="_blank" rel="noopener">开源仓库</a></div>
       <div><h4>致谢</h4><a href="https://github.com/peng-zhihui/HoloCubic" target="_blank" rel="noopener">HoloCubic · 稚晖君</a><a href="https://github.com/clocteck/holocubic-apps" target="_blank" rel="noopener">ClocTeck 应用契约</a><a href="https://clocteck.com/pages/holocubic" target="_blank" rel="noopener">ClocTeck 官网</a></div>
     </div>
   </div>
   <div class="wrap footer-bottom">
-    <span>本站点展示的工程状态以 <a class="text-link" href="docs/STATUS.html">docs/STATUS.md</a> 为准 · 所有屏幕画面均为真机实拍</span>
+    <span>所有屏幕画面均为真机实拍，已按棱镜观察方向校正</span>
     <span>Open Source · Lua · LVGL · ESP32-S3</span>
   </div>
 </footer>
+
+<!-- Device address dialog -->
+<div class="ip-dialog" id="ip-dialog" hidden>
+  <div class="ip-dialog-backdrop" data-close-dialog></div>
+  <div class="ip-dialog-card" role="dialog" aria-modal="true" aria-labelledby="ip-dialog-title">
+    <h3 id="ip-dialog-title">打开设备控制台</h3>
+    <p>输入设备的局域网 IP，或首次配网时使用 <code>192.168.4.1</code>。</p>
+    <form id="ip-form">
+      <input type="text" id="ip-input" inputmode="url" autocomplete="off" spellcheck="false" placeholder="例如 192.168.1.10" value="192.168.1.10" aria-label="设备 IP 地址">
+      <div class="ip-dialog-actions">
+        <button type="button" class="btn btn-ghost" data-close-dialog>取消</button>
+        <button type="submit" class="btn btn-blue">打开</button>
+      </div>
+    </form>
+  </div>
+</div>
 
 <script src="app.js"></script>
 </body>

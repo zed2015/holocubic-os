@@ -578,3 +578,54 @@ h3 { font-size: clamp(20px, 2.2vw, 26px); letter-spacing: -.02em; line-height: 1
   .reveal { opacity: 1; transform: none; transition: none; }
   .prism-screen, .ui-progress { animation: none; }
 }
+
+/* Device address dialog */
+body.dialog-open { overflow: hidden; }
+.ip-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+.ip-dialog[hidden] { display: none; }
+.ip-dialog-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, .52);
+  backdrop-filter: saturate(160%) blur(10px);
+  -webkit-backdrop-filter: saturate(160%) blur(10px);
+}
+.ip-dialog-card {
+  position: relative;
+  width: min(100%, 380px);
+  padding: 28px;
+  border-radius: 22px;
+  background: #fff;
+  color: #1d1d1f;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, .28);
+}
+.ip-dialog-card h3 { margin: 0 0 8px; font-size: 22px; font-weight: 650; letter-spacing: -.02em; }
+.ip-dialog-card p { margin: 0 0 20px; font-size: 14px; line-height: 1.6; color: #6e6e73; }
+.ip-dialog-card code { font-size: 13px; color: #1d1d1f; }
+.ip-dialog-card input {
+  width: 100%;
+  height: 46px;
+  padding: 0 14px;
+  border: 1px solid #d2d2d7;
+  border-radius: 12px;
+  font-size: 16px;
+  color: #1d1d1f;
+  background: #fafafa;
+  outline: none;
+  transition: border-color .18s, box-shadow .18s;
+}
+.ip-dialog-card input:focus { border-color: #0071e3; box-shadow: 0 0 0 4px rgba(0, 113, 227, .16); background: #fff; }
+.ip-dialog-card input.invalid { border-color: #d70015; box-shadow: 0 0 0 4px rgba(215, 0, 21, .12); }
+.ip-dialog-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+.ip-dialog-actions .btn { min-height: 40px; padding: 0 20px; }
+.ip-dialog-actions .btn-ghost { color: #1d1d1f; border-color: #d2d2d7; }
+@media (max-width: 600px) {
+  .ip-dialog-card { padding: 22px; border-radius: 18px; }
+}
