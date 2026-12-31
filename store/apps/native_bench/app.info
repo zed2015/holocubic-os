@@ -1,0 +1,11 @@
+name = Native Bench
+name_zh_cn = 原生加速基准
+name_en = Native Bench
+id = native_bench
+entry = main.lua
+kind = app
+version = 1.0.0
+category = demo
+capabilities = lvgl, timer, input, module, native
+allow_webui = true
+description = PSRAM RGB565 native .so acceleration benchmark (plasma / Mandelbrot / Lua vs native)

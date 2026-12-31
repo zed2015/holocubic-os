@@ -1,0 +1,8 @@
+name = DevTools
+name_zh_cn = 开发者工具
+name_en = DevTools
+entry = main.lua
+kind = service
+allow_webui = true
+autostart_service = true
+description = SD 文件管理、在线代码运行与调试 WebUI 后台服务

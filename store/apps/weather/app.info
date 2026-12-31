@@ -1,0 +1,5 @@
+name = weather
+entry = main.lua
+description = Weather card
+icon = main.png
+allow_webui = true

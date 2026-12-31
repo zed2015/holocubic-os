@@ -1,0 +1,10 @@
+name = NES Game
+name_zh_cn = NES 游戏模拟器
+name_en = NES Game
+id = nesgame
+entry = main.lua
+kind = app
+version = 1.0.0
+category = game
+capabilities = lvgl, timer, input, file, module, native
+description = NES emulator frontend for /sd/nes/*.nes using nes.so flat API

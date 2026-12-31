@@ -1,0 +1,9 @@
+name = Simple Clock
+name_zh_cn = 简单时钟
+entry = main.lua
+kind = app
+version = 1.0.0
+category = demo
+capabilities = lvgl, tmr, key, sjson, time
+description = Periodic clock demo using tmr.ALARM_AUTO and sjson/time
+icon = main.png

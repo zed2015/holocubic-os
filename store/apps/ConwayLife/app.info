@@ -1,0 +1,5 @@
+name = ConwayLife
+entry = main.lua
+description = Game of Life screensaver
+# Adapted for Waveshare 240x240 (ClocTeck 320x240 -> 240x240)
+icon = main.png

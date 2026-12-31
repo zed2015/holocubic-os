@@ -24,6 +24,7 @@
       <a href="#controls">交互</a>
       <a href="#setup">配网</a>
       <a href="#apps">应用</a>
+      <a href="#store">应用商店</a>
       <a href="#developers">开发者</a>
       <a href="#specs">规格</a>
     </nav>
@@ -38,6 +39,7 @@
     <a href="#controls">交互</a>
     <a href="#setup">配网</a>
     <a href="#apps">应用</a>
+    <a href="#store">应用商店</a>
     <a href="#developers">开发者</a>
     <a href="#specs">规格</a>
     <a href="#console">打开控制台</a>
@@ -388,6 +390,54 @@
   </div>
 </section>
 
+<!-- ================= APP STORE ================= -->
+<section class="section light-soft" id="store">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <p class="kicker">APP STORE</p>
+      <h2>挑选应用，<br>一键装入你的全息立方。</h2>
+      <p class="lede">无需拆卡或重烧固件。连入同一局域网后，直接从浏览器将应用热部署到设备 TF 卡，安装即用、随时卸载。</p>
+    </div>
+
+    <div class="store-bar reveal">
+      <form class="store-connect-form" id="store-connect-form">
+        <label class="store-ip-wrap">
+          <span class="store-ip-prefix">http://</span>
+          <input type="text" id="store-ip" inputmode="url" autocomplete="off" spellcheck="false" placeholder="192.168.1.10" value="192.168.1.10" aria-label="设备局域网 IP 地址">
+        </label>
+        <button type="submit" class="btn btn-blue" id="store-connect">连接设备</button>
+      </form>
+      <div class="store-status" id="store-status" aria-live="polite">
+        <span class="store-dot" aria-hidden="true"></span>
+        <span class="store-status-text">未连接</span>
+      </div>
+      <label class="btn btn-outline store-upload-btn" for="store-local-dir">
+        <input type="file" id="store-local-dir" webkitdirectory directory multiple hidden>
+        上传本地 App 文件夹
+      </label>
+    </div>
+
+    <div class="store-local-progress" id="store-local-progress" hidden aria-live="polite">
+      <div class="store-local-head">
+        <span id="store-local-text">正在准备上传…</span>
+        <span id="store-local-pct">0%</span>
+      </div>
+      <div class="store-progress"><span id="store-local-bar"></span></div>
+    </div>
+
+    <div class="store-pills reveal" id="store-pills" role="tablist" aria-label="应用分类筛选">
+      <button type="button" class="store-pill is-active" role="tab" aria-selected="true" data-cat="all">全部</button>
+      <button type="button" class="store-pill" role="tab" aria-selected="false" data-cat="official">官方与工具</button>
+      <button type="button" class="store-pill" role="tab" aria-selected="false" data-cat="games">游戏与视觉</button>
+      <button type="button" class="store-pill" role="tab" aria-selected="false" data-cat="service">后台服务</button>
+    </div>
+
+    <div class="store-grid reveal" id="store-grid" aria-live="polite">
+      <div class="store-empty">正在加载应用目录…</div>
+    </div>
+  </div>
+</section>
+
 <!-- ================= DEVELOPERS ================= -->
 <section class="section dark" id="developers">
   <div class="wrap">
@@ -503,7 +553,7 @@ httpd.dynamic(<span class="s">"POST"</span>, base .. <span class="s">"/config"</
       </div>
     </div>
     <div class="footer-links">
-      <div><h4>探索</h4><a href="#top">概览</a><a href="#display">显示</a><a href="#controls">交互</a><a href="#setup">配网</a><a href="#apps">应用</a></div>
+      <div><h4>探索</h4><a href="#top">概览</a><a href="#display">显示</a><a href="#controls">交互</a><a href="#setup">配网</a><a href="#apps">应用</a><a href="#store">应用商店</a></div>
       <div><h4>开始</h4><a href="#developers">开发者</a><a href="#console">打开控制台</a><a href="#specs">技术规格</a><a href="https://github.com/zed2015/holocubic-os" target="_blank" rel="noopener">开源仓库</a></div>
       <div><h4>致谢</h4><a href="https://github.com/peng-zhihui/HoloCubic" target="_blank" rel="noopener">HoloCubic · 稚晖君</a><a href="https://github.com/clocteck/holocubic-apps" target="_blank" rel="noopener">ClocTeck 应用契约</a><a href="https://clocteck.com/pages/holocubic" target="_blank" rel="noopener">ClocTeck 官网</a></div>
     </div>
@@ -527,6 +577,19 @@ httpd.dynamic(<span class="s">"POST"</span>, base .. <span class="s">"/config"</
         <button type="submit" class="btn btn-blue">打开</button>
       </div>
     </form>
+  </div>
+</div>
+
+<!-- Uninstall confirmation dialog -->
+<div class="ip-dialog" id="uninstall-dialog" hidden>
+  <div class="ip-dialog-backdrop" data-close-uninstall></div>
+  <div class="ip-dialog-card" role="dialog" aria-modal="true" aria-labelledby="uninstall-dialog-title">
+    <h3 id="uninstall-dialog-title">卸载应用</h3>
+    <p id="uninstall-dialog-desc">确认从设备 TF 卡卸载该应用吗？此操作将删除应用目录且不可恢复。</p>
+    <div class="ip-dialog-actions">
+      <button type="button" class="btn btn-ghost" data-close-uninstall>取消</button>
+      <button type="button" class="btn btn-danger" id="uninstall-confirm">确认卸载</button>
+    </div>
   </div>
 </div>
 

@@ -1,0 +1,5 @@
+name = 2048
+entry = main.lua
+description = 2048 game
+# Adapted for Waveshare 240x240 (ClocTeck 320x240 -> 240x240)
+icon = main.png

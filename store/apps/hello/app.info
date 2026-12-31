@@ -1,0 +1,9 @@
+name = Hello HoloCubic
+name_zh_cn = 你好 HoloCubic
+entry = main.lua
+kind = app
+version = 1.0.0
+category = demo
+capabilities = lvgl, tmr, key, sjson, file, sys
+description = ClocTeck-Compat hello world example
+icon = main.png

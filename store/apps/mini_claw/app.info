@@ -1,0 +1,8 @@
+name = Mini Claw
+name_zh_cn = Mini Claw 智能助手
+name_en = Mini Claw
+entry = main.lua
+kind = service
+allow_webui = true
+autostart_service = true
+description = LLM 聊天代理与微信文本桥接后台服务，需配置 API 后使用

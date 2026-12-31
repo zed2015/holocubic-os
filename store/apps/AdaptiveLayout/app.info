@@ -1,0 +1,8 @@
+name = Adaptive Layout
+name_zh_cn = 自适应布局
+entry = main.lua
+kind = app
+version = 1.0.0
+category = demo
+capabilities = lvgl, hc, layout, key, tmr
+description = HoloCubic OS Cassowary constraint layout & safe-area demo

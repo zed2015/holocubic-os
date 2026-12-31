@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>天气 · App 后台</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.5 -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+         background: #0b1018; color: #d8e2ee; }
+  header { padding: 14px 18px; background: #121a26; border-bottom: 1px solid #22304a;
+           display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+  header h1 { font-size: 16px; margin: 0; }
+  header .sub { color: #7d8fa8; font-size: 12px; }
+  header a { margin-left: auto; }
+  main { max-width: 760px; margin: 0 auto; padding: 16px; }
+  .card { background: #111927; border: 1px solid #22304a; border-radius: 8px; padding: 14px 16px; margin-bottom: 14px; }
+  .card h2 { font-size: 14px; margin: 0 0 10px; color: #9fb6d4; font-weight: 600; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .field { display: block; margin-bottom: 10px; }
+  .field span { display: block; color: #7d8fa8; font-size: 12px; margin-bottom: 4px; }
+  input[type=text], input[type=number] { background: #0d1522; color: #d8e2ee;
+          border: 1px solid #2c3e5c; border-radius: 6px; padding: 6px 10px; font-size: 13px; width: 100%; }
+  .btn { background: #1b2738; color: #cfe0f5; border: 1px solid #2c3e5c; border-radius: 6px;
+         padding: 6px 12px; cursor: pointer; font-size: 13px; text-decoration: none; }
+  .btn:hover { border-color: #4b7bd6; }
+  .btn.primary { background: #2a6df4; border-color: #2a6df4; color: #fff; }
+  .muted { color: #7d8fa8; font-size: 12px; }
+  code { font-family: ui-monospace, Menlo, Consolas, monospace; color: #8fd0ff; }
+  #toast { position: fixed; right: 16px; bottom: 16px; background: #1b2738; border: 1px solid #2c3e5c;
+           border-radius: 6px; padding: 8px 12px; font-size: 13px; display: none; max-width: 60vw; }
+  #toast.err { border-color: #7a2c35; color: #ff9aa5; }
+  #toast.ok { border-color: #2b6b4a; color: #8fe3b4; }
+</style>
+</head>
+<body>
+<header>
+  <h1>天气 App · 后台管理</h1>
+  <span class="sub" id="host"></span>
+  <a class="btn" href="/">← 返回应用列表</a>
+</header>
+<main>
+  <div class="card">
+    <h2>真实 HTTP 天气配置</h2>
+    <p class="muted" id="status">读取中…</p>
+    <label class="field"><span>城市名（如 武汉；默认接口内置常用中文城市坐标）</span>
+      <input type="text" id="city" placeholder="武汉"></label>
+    <label class="field"><span>自定义天气接口 URL（留空 = 内置 Open-Meteo）</span>
+      <input type="text" id="api_url" placeholder="留空使用默认接口"></label>
+    <label class="field"><span>自动刷新间隔（秒，60–86400）</span>
+      <input type="number" id="refresh_s" min="60" max="86400" value="600"></label>
+    <div class="row">
+      <button class="btn primary" onclick="save()">保存配置并刷新天气</button>
+      <button class="btn" onclick="refresh()">立即重新请求天气</button>
+    </div>
+    <p class="muted">本页面由天气 App 自己的 Lua <code>httpd</code> 路由（<code>/weather/</code>）提供，固件不内置天气后台。默认接口由板子固件直接 HTTP 请求 <code>api.open-meteo.com</code>（免费、无需 Key），自定义接口返回 <code>{"code":"200","now":{...}}</code>，URL 支持 <code>{city}</code>/<code>{lat}</code>/<code>{lon}</code> 占位符。</p>
+  </div>
+</main>
+<div id="toast"></div>
+<script>
+function toast(msg, kind) {
+  var t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = kind || '';
+  t.style.display = 'block';
+  setTimeout(function () { t.style.display = 'none'; }, 3200);
+}
+function api(method, path, body) {
+  return fetch(path, { method: method, headers: body ? {'Content-Type': 'application/json'} : {},
+                       body: body ? JSON.stringify(body) : undefined })
+    .then(function (r) { return r.json().then(function (j) {
+      if (!r.ok || j.ok === false) throw new Error(j.error || ('HTTP ' + r.status));
+      return j;
+    }); });
+}
+function fill(cfg) {
+  document.getElementById('city').value = cfg.city || '';
+  document.getElementById('api_url').value = cfg.api_url || '';
+  document.getElementById('refresh_s').value = cfg.refresh_s || 600;
+  var n = cfg.now || {};
+  var s = '当前：' + (cfg.city || '-') + ' · ' + (n.temp || '--') + '°C · ' +
+          (n.text || '--') + ' · ' + (n.obsTime || '--');
+  if (cfg.lat && cfg.lon) s += ' · 经纬度 ' + cfg.lat + ',' + cfg.lon;
+  if (cfg.http_err && cfg.http_err !== '') s += ' · 上次错误：' + cfg.http_err;
+  document.getElementById('status').textContent = s;
+}
+function load() {
+  return api('GET', '/weather/config').then(function (j) { fill(j.config); })
+    .catch(function (e) { document.getElementById('status').textContent = '读取配置失败: ' + e.message; });
+}
+function save() {
+  var body = {
+    city: document.getElementById('city').value.trim(),
+    api_url: document.getElementById('api_url').value.trim(),
+    refresh_s: parseInt(document.getElementById('refresh_s').value, 10) || 600
+  };
+  api('POST', '/weather/config', body).then(function (j) {
+    fill(j.config);
+    toast('配置已保存，正在请求实况…', 'ok');
+  }).catch(function (e) { toast('保存失败: ' + e.message, 'err'); });
+}
+function refresh() {
+  api('POST', '/weather/refresh').then(function () {
+    toast('已触发立即刷新', 'ok');
+    setTimeout(load, 1800);
+  }).catch(function (e) { toast('刷新失败: ' + e.message, 'err'); });
+}
+document.getElementById('host').textContent = location.host;
+load();
+</script>
+</body>
+</html>
