@@ -1,0 +1,4 @@
+name = BTC
+entry = main.lua
+allow_webui = true
+description = Real-time viewing of digital currencies

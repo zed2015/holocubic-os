@@ -213,6 +213,36 @@
       ]
     },
     {
+      "id": "NixieClock",
+      "name": "Nixie Clock",
+      "title": "辉光管时钟",
+      "description": "经典拟真辉光管数字时钟，42×94 发光数字管适配 240×240 棱镜屏",
+      "kind": "app",
+      "category": "official",
+      "version": "1.0.0",
+      "allow_webui": false,
+      "screenshot": "",
+      "size_bytes": 196345,
+      "files": [
+        "app.info",
+        "assets/colon_on.png",
+        "assets/digit_0.png",
+        "assets/digit_1.png",
+        "assets/digit_2.png",
+        "assets/digit_3.png",
+        "assets/digit_4.png",
+        "assets/digit_5.png",
+        "assets/digit_6.png",
+        "assets/digit_7.png",
+        "assets/digit_8.png",
+        "assets/digit_9.png",
+        "assets/preview_12_58.png",
+        "assets/tube_off.png",
+        "main.lua",
+        "main.png"
+      ]
+    },
+    {
       "id": "clock",
       "name": "Simple Clock",
       "title": "简单时钟",
@@ -242,6 +272,59 @@
       "size_bytes": 2729,
       "files": [
         "app.info",
+        "main.lua",
+        "main.png"
+      ]
+    },
+    {
+      "id": "FluidPendant",
+      "name": "FluidPendant",
+      "title": "流体挂件",
+      "description": "基于 IMU 姿态感应的实时流体粒子物理模拟屏保（240×240 适配版）",
+      "kind": "app",
+      "category": "game",
+      "version": "1.0.0",
+      "allow_webui": false,
+      "screenshot": "",
+      "size_bytes": 58713,
+      "files": [
+        "app.info",
+        "main.lua"
+      ]
+    },
+    {
+      "id": "plane",
+      "name": "plane",
+      "title": "雷霆战机",
+      "description": "IMU 倾斜操控的经典弹幕飞行射击游戏，支持 Boss 战与多关卡",
+      "kind": "app",
+      "category": "game",
+      "version": "1.0.0",
+      "allow_webui": false,
+      "screenshot": "",
+      "size_bytes": 113229,
+      "files": [
+        "app.info",
+        "assets/e1.bmp",
+        "assets/e1.png",
+        "assets/e2.bmp",
+        "assets/e2.png",
+        "assets/e3.bmp",
+        "assets/e3.png",
+        "assets/hp.bmp",
+        "assets/hp.png",
+        "assets/m.bmp",
+        "assets/m.png",
+        "assets/p_laser.bmp",
+        "assets/p_laser.png",
+        "assets/p_multi.bmp",
+        "assets/p_multi.png",
+        "assets/p_shield.bmp",
+        "assets/p_shield.png",
+        "font/plane_score_30.bin",
+        "font/plane_title_22.bin",
+        "font/plane_ui_18.bin",
+        "info.html",
         "main.lua",
         "main.png"
       ]
@@ -281,6 +364,22 @@
       ]
     },
     {
+      "id": "Spectrum",
+      "name": "Spectrum",
+      "title": "频谱律动",
+      "description": "环形与柱状双模式音频频谱可视化特效（无麦克风硬件时自动演示模式）",
+      "kind": "app",
+      "category": "tool",
+      "version": "1.0.0",
+      "allow_webui": false,
+      "screenshot": "",
+      "size_bytes": 32555,
+      "files": [
+        "app.info",
+        "main.lua"
+      ]
+    },
+    {
       "id": "MatrixRain",
       "name": "MatrixRain",
       "title": "黑客帝国代码雨",
@@ -312,6 +411,70 @@
         "app.info",
         "main.lua",
         "main.png"
+      ]
+    },
+    {
+      "id": "BTC",
+      "name": "BTC",
+      "title": "BTC 行情看板",
+      "description": "联网获取比特币实时价格与 K 线走势图，支持网页后台切换币种",
+      "kind": "app",
+      "category": "official",
+      "version": "1.0.0",
+      "allow_webui": true,
+      "screenshot": "",
+      "size_bytes": 51666,
+      "files": [
+        "app.info",
+        "main.lua"
+      ]
+    },
+    {
+      "id": "hwmon",
+      "name": "HW Monitor",
+      "title": "PC 硬件监控",
+      "description": "实时展示电脑 CPU/GPU 占用、温度与内存仪表盘（配合局域网桥接端）",
+      "kind": "app",
+      "category": "tool",
+      "version": "1.0.0",
+      "allow_webui": true,
+      "screenshot": "",
+      "size_bytes": 27260,
+      "files": [
+        "app.info",
+        "main.lua"
+      ]
+    },
+    {
+      "id": "settings",
+      "name": "Settings",
+      "title": "系统设置",
+      "description": "本机亮度、音量、Wi-Fi 与手柄状态的 LVGL 可视化设置面板",
+      "kind": "app",
+      "category": "official",
+      "version": "1.0.0",
+      "allow_webui": false,
+      "screenshot": "",
+      "size_bytes": 28803,
+      "files": [
+        "app.info",
+        "main.lua"
+      ]
+    },
+    {
+      "id": "lv-benchmark",
+      "name": "lv-benchmark",
+      "title": "LVGL 性能基准",
+      "description": "官方 LVGL 8.3 多场景渲染帧率与压力测试套件",
+      "kind": "app",
+      "category": "tool",
+      "version": "1.0.0",
+      "allow_webui": false,
+      "screenshot": "",
+      "size_bytes": 40680,
+      "files": [
+        "app.info",
+        "main.lua"
       ]
     },
     {

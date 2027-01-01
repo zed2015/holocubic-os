@@ -1,0 +1,4 @@
+name = FluidPendant
+entry = main.lua
+description = FLIP-style electronic liquid pendant
+# Adapted for Waveshare 240x240 (ClocTeck 320x240 -> 240x240)

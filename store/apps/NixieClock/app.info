@@ -1,0 +1,4 @@
+name = Nixie Clock
+entry = main.lua
+description = Nixie style retro clock
+icon = main.png
