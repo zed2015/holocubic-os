@@ -146,6 +146,8 @@
   var storeConnectForm = document.getElementById('store-connect-form');
   var storeConnectBtn = document.getElementById('store-connect');
   var storeStatusEl = document.getElementById('store-status');
+  var storeMixedHint = document.getElementById('store-mixed-hint');
+  var storeOpenDeviceStore = document.getElementById('store-open-device-store');
   var storeGrid = document.getElementById('store-grid');
   var storePills = document.getElementById('store-pills');
   var storeLocalDir = document.getElementById('store-local-dir');
@@ -283,11 +285,20 @@
     storeState.connecting = true;
     if (storeConnectBtn) storeConnectBtn.disabled = true;
     setStatus('connecting', '正在连接 ' + host + '…');
-    return refreshDeviceState(host).catch(function (err) {
+    return refreshDeviceState(host).then(function (info) {
+      if (storeMixedHint) storeMixedHint.hidden = true;
+      return info;
+    }).catch(function (err) {
       storeState.connected = false;
       storeState.info = null;
       storeState.installed = {};
-      setStatus('error', '未连接 · 无法访问 ' + host);
+      if (window.location.protocol === 'https:') {
+        if (storeMixedHint) storeMixedHint.hidden = false;
+        if (storeOpenDeviceStore) storeOpenDeviceStore.href = 'http://' + host + '/#store';
+        setStatus('error', '需要从设备端打开或允许不安全内容');
+      } else {
+        setStatus('error', '未连接 · 无法访问 ' + host);
+      }
       renderStoreGrid();
       throw err;
     }).finally(function () {

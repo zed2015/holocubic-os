@@ -417,6 +417,14 @@
       </label>
     </div>
 
+    <div class="store-mixed-hint" id="store-mixed-hint" hidden role="alert">
+      <div class="store-mixed-copy">
+        <strong>浏览器拦截了 HTTPS → HTTP 局域网访问</strong>
+        <p>浏览器安全策略默认拦截 HTTPS 网页直接访问局域网 HTTP 设备（Mixed Content）。你可以直接在设备的 HTTP 控制台中打开完全相同的 20 款在线商店目录，无需修改任何浏览器设置；也可在浏览器地址栏「网站设置」中允许“不安全内容”后重试连接。</p>
+      </div>
+      <a class="btn btn-blue store-mixed-btn" id="store-open-device-store" href="http://192.168.1.10/#store" target="_blank" rel="noopener">在设备控制台打开在线商店 ↗</a>
+    </div>
+
     <div class="store-local-progress" id="store-local-progress" hidden aria-live="polite">
       <div class="store-local-head">
         <span id="store-local-text">正在准备上传…</span>
